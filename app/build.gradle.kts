@@ -12,6 +12,7 @@ val localProperties = Properties().apply {
     }
 }
 val mapsApiKey = localProperties.getProperty("MAPS_API_KEY") ?: ""
+val cloudflareApiKey = localProperties.getProperty("CLOUDFLARE_API_KEY") ?: ""
 
 android {
     namespace = "com.example.quick_drop"
@@ -26,6 +27,11 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
+        buildConfigField("String", "CLOUDFLARE_API_KEY", "\"${cloudflareApiKey}\"")
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     buildTypes {
