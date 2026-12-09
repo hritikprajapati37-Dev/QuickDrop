@@ -1,8 +1,10 @@
 import os
 import sys
 from pymongo import MongoClient
+from pymongo.errors import DuplicateKeyError
 import certifi
 from dotenv import load_dotenv
+from datetime import datetime
 
 load_dotenv()
 
@@ -17,7 +19,8 @@ class MockCursor(list):
         return self
 
 class MockCollection:
-    def __init__(self):
+    def __init__(self, name=""):
+        self.name = name
         self.documents = []
 
     def _matches_query(self, doc, query):
@@ -63,6 +66,25 @@ class MockCollection:
         return MockCursor(results)
 
     def insert_one(self, doc):
+        # Enforce unique index constraints in MockCollection
+        if self.name == "users" and doc.get("phone"):
+            for d in self.documents:
+                if d.get("phone") == doc.get("phone"):
+                    raise DuplicateKeyError(f"Duplicate key error: phone '{doc.get('phone')}' already exists.")
+        elif self.name == "orders":
+            if doc.get("tracking_token"):
+                for d in self.documents:
+                    if d.get("tracking_token") == doc.get("tracking_token"):
+                        raise DuplicateKeyError(f"Duplicate key error: tracking_token already exists.")
+            if doc.get("sender_id") and doc.get("idempotency_key"):
+                for d in self.documents:
+                    if d.get("sender_id") == doc.get("sender_id") and d.get("idempotency_key") == doc.get("idempotency_key"):
+                        raise DuplicateKeyError(f"Duplicate key error: sender_id + idempotency_key already exists.")
+        elif self.name == "feedbacks" and doc.get("order_id") and doc.get("user_id"):
+            for d in self.documents:
+                if d.get("order_id") == doc.get("order_id") and d.get("user_id") == doc.get("user_id"):
+                    raise DuplicateKeyError(f"Duplicate key error: feedback already exists for order_id + user_id.")
+
         if "_id" not in doc:
             from bson import ObjectId
             doc["_id"] = ObjectId()
@@ -127,6 +149,12 @@ class MockCollection:
         self.documents = [doc for doc in self.documents if not self._matches_query(doc, query)]
         return initial_len - len(self.documents)
 
+    def aggregate(self, pipeline):
+        return []
+
+    def create_index(self, *args, **kwargs):
+        return "index_created"
+
 class MockDatabase(dict):
     def __init__(self):
         super().__init__()
@@ -134,8 +162,79 @@ class MockDatabase(dict):
 
     def __getitem__(self, name):
         if name not in self.collections:
-            self.collections[name] = MockCollection()
+            self.collections[name] = MockCollection(name)
         return self.collections[name]
+
+def init_indexes(db):
+    if db is None:
+        return
+    if type(db).__name__ == "MockDatabase":
+        return
+    try:
+        # 1. users.phone unique
+        users_col = db["users"]
+        dups = list(users_col.aggregate([
+            {"$group": {"_id": "$phone", "count": {"$sum": 1}}},
+            {"$match": {"count": {"$gt": 1}, "_id": {"$ne": None, "$ne": ""}}}
+        ]))
+        if dups:
+            raise ValueError(f"CRITICAL: Existing duplicate phone numbers found in users collection: {dups}. Stopping index creation. Resolve duplicates manually; records were not deleted automatically.")
+        users_col.create_index("phone", unique=True)
+
+        # 2. orders.tracking_token unique
+        orders_col = db["orders"]
+        dup_tokens = list(orders_col.aggregate([
+            {"$group": {"_id": "$tracking_token", "count": {"$sum": 1}}},
+            {"$match": {"count": {"$gt": 1}, "_id": {"$ne": None, "$ne": ""}}}
+        ]))
+        if dup_tokens:
+            raise ValueError(f"CRITICAL: Existing duplicate tracking tokens found in orders collection: {dup_tokens}. Stopping index creation.")
+        orders_col.create_index("tracking_token", unique=True)
+
+        # orders.sender_id + idempotency_key unique (sparse)
+        orders_col.create_index([("sender_id", 1), ("idempotency_key", 1)], unique=True, sparse=True)
+
+        # 3. feedbacks.order_id + user_id compound unique
+        feedbacks_col = db["feedbacks"]
+        dup_feedbacks = list(feedbacks_col.aggregate([
+            {"$group": {"_id": {"order_id": "$order_id", "user_id": "$user_id"}, "count": {"$sum": 1}}},
+            {"$match": {"count": {"$gt": 1}, "_id.order_id": {"$ne": None}, "_id.user_id": {"$ne": None}}}
+        ]))
+        if dup_feedbacks:
+            raise ValueError(f"CRITICAL: Existing duplicate feedback entries found for (order_id, user_id): {dup_feedbacks}. Stopping index creation.")
+        feedbacks_col.create_index([("order_id", 1), ("user_id", 1)], unique=True)
+        print("MongoDB unique indexes successfully initialized/verified.")
+    except Exception as e:
+        print(f"Index initialization warning/error: {type(e).__name__}: {e}")
+        raise e
+
+def check_and_expire_orders(db):
+    if db is None:
+        return
+    now_iso = datetime.utcnow().isoformat()
+    expired_orders = list(db["orders"].find({"status": "MATCHING", "acceptance_deadline_at": {"$lte": now_iso}}))
+    for o in expired_orders:
+        oid = str(o["_id"])
+        # Atomic update to prevent concurrent duplicate expiration/refund
+        res = db["orders"].update_one(
+            {"_id": o["_id"], "status": "MATCHING"},
+            {"$set": {"status": "EXPIRED", "refund_status": "demo_refunded", "refunded_at": now_iso}}
+        )
+        if res.modified_count > 0:
+            db["payments"].update_one(
+                {"order_id": oid},
+                {"$set": {"payment_status": "REFUNDED", "refund_status": "demo_refunded", "refunded_at": now_iso}},
+                upsert=True
+            )
+            # Check if EXPIRED history already exists
+            existing_hist = db["orderhistories"].find_one({"order_id": oid, "status": "EXPIRED"})
+            if not existing_hist:
+                db["orderhistories"].insert_one({
+                    "order_id": oid,
+                    "status": "EXPIRED",
+                    "timestamp": now_iso,
+                    "created_at": datetime.utcnow()
+                })
 
 def init_db(testing=False):
     global db, mongo_client, _mock_db_singleton
@@ -158,6 +257,7 @@ def init_db(testing=False):
         mongo_client = MongoClient(uri, tlsCAFile=certifi.where(), serverSelectionTimeoutMS=5000)
         mongo_client.admin.command('ping')
         db = mongo_client["quick_dropDB"]
+        init_indexes(db)
         print("Successfully connected to MongoDB Atlas database: quick_dropDB")
         return db
     except Exception as e:

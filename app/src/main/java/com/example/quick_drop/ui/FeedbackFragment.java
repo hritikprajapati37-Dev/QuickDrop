@@ -75,13 +75,12 @@ public class FeedbackFragment extends Fragment {
                     public void onError(String error) {
                         if (!isAdded()) return;
                         requireActivity().runOnUiThread(() -> {
-                            Toast.makeText(getContext(), "Submitted!", Toast.LENGTH_SHORT).show();
-                            Navigation.findNavController(v).navigate(R.id.action_feedback_to_submitted);
+                            Toast.makeText(getContext(), "Feedback was not submitted: " + error, Toast.LENGTH_LONG).show();
                         });
                     }
                 });
             } else {
-                Navigation.findNavController(v).navigate(R.id.action_feedback_to_submitted);
+                Toast.makeText(getContext(), "Please sign in before submitting feedback", Toast.LENGTH_LONG).show();
             }
         });
     }

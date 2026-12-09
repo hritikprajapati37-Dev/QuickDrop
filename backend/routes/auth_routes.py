@@ -65,10 +65,6 @@ def signup():
             "phone": phone,
             "email": email,
             "is_online": True,
-            "partner_lat": 12.9716,
-            "partner_lng": 77.5946,
-            "vehicle_type": "Motorcycle",
-            "vehicle_number": "MH 01 AB 1234",
             "created_at": datetime.utcnow()
         }
         db["delivery_boy_schemas"].insert_one(partner_doc)

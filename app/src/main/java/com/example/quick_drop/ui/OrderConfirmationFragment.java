@@ -21,6 +21,9 @@ public class OrderConfirmationFragment extends Fragment {
 
     private TextView tvPickupAddress, tvReceiverName, tvDeliveryAddress, tvItemDescription, tvDeliveryCharge, tvPlatformFee, tvTotalPayable;
     private String currentOrderId = "";
+    private String bundlePickupAddress = "";
+    private String bundleDeliveryAddress = "";
+    private String bundleItemDescription = "";
     private double bundleDeliveryCharge = 0.0;
     private double bundlePlatformFee = 2.0;
     private double bundleTotalAmount = 0.0;
@@ -51,13 +54,13 @@ public class OrderConfirmationFragment extends Fragment {
             bundleDeliveryCharge = getArguments().getDouble("delivery_charge", 0.0);
             bundlePlatformFee = getArguments().getDouble("platform_fee", 2.0);
             bundleTotalAmount = getArguments().getDouble("total_amount", 0.0);
-            String pAddr = getArguments().getString("pickup_address", "");
-            String dAddr = getArguments().getString("delivery_address", "");
-            String iDesc = getArguments().getString("item_description", "");
+            bundlePickupAddress = getArguments().getString("pickup_address", "");
+            bundleDeliveryAddress = getArguments().getString("delivery_address", "");
+            bundleItemDescription = getArguments().getString("item_description", "");
 
-            if (!pAddr.isEmpty() && tvPickupAddress != null) tvPickupAddress.setText(pAddr);
-            if (!dAddr.isEmpty() && tvDeliveryAddress != null) tvDeliveryAddress.setText(dAddr);
-            if (!iDesc.isEmpty() && tvItemDescription != null) tvItemDescription.setText(iDesc);
+            if (!bundlePickupAddress.isEmpty() && tvPickupAddress != null) tvPickupAddress.setText(bundlePickupAddress);
+            if (!bundleDeliveryAddress.isEmpty() && tvDeliveryAddress != null) tvDeliveryAddress.setText(bundleDeliveryAddress);
+            if (!bundleItemDescription.isEmpty() && tvItemDescription != null) tvItemDescription.setText(bundleItemDescription);
 
             if (bundleDeliveryCharge > 0.0) {
                 if (tvDeliveryCharge != null) tvDeliveryCharge.setText(String.format(Locale.getDefault(), "₹%.2f", bundleDeliveryCharge));
@@ -81,6 +84,9 @@ public class OrderConfirmationFragment extends Fragment {
             args.putDouble("delivery_charge", bundleDeliveryCharge);
             args.putDouble("platform_fee", bundlePlatformFee);
             args.putDouble("total_amount", bundleTotalAmount);
+            args.putString("pickup_address", bundlePickupAddress);
+            args.putString("delivery_address", bundleDeliveryAddress);
+            args.putString("item_description", bundleItemDescription);
             Navigation.findNavController(v).navigate(R.id.action_orderConfirmation_to_payment, args);
         });
     }
@@ -99,11 +105,13 @@ public class OrderConfirmationFragment extends Fragment {
 
                 @Override
                 public void onError(String error) {
-                    loadLatestOrderFallback(token);
+                    // Keep the order ID and pricing supplied by the successful create response.
+                    // Selecting a list item here can charge a different order after a transient failure.
+                    if (!isAdded()) return;
+                    requireActivity().runOnUiThread(() ->
+                            Toast.makeText(getContext(), "Order details are temporarily unavailable. You can still continue with this order.", Toast.LENGTH_LONG).show());
                 }
             });
-        } else {
-            loadLatestOrderFallback(token);
         }
     }
 

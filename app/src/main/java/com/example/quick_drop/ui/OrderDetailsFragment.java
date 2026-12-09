@@ -19,7 +19,6 @@ import com.example.quick_drop.R;
 import com.example.quick_drop.utils.ApiClient;
 import com.example.quick_drop.utils.UserSession;
 import com.google.android.material.button.MaterialButton;
-import org.json.JSONArray;
 import org.json.JSONObject;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -102,33 +101,17 @@ public class OrderDetailsFragment extends Fragment {
 
                 @Override
                 public void onError(String error) {
-                    loadLatestOrderFallback(token);
+                    showLoadError(error);
                 }
             });
         } else {
-            loadLatestOrderFallback(token);
+            showLoadError("Select an order to view its details");
         }
     }
 
-    private void loadLatestOrderFallback(String token) {
-        ApiClient.getOrdersList(token, new ApiClient.ApiCallback() {
-            @Override
-            public void onSuccess(JSONObject response) {
-                if (!isAdded()) return;
-                requireActivity().runOnUiThread(() -> {
-                    JSONArray orders = response.optJSONArray("orders");
-                    if (orders != null && orders.length() > 0) {
-                        JSONObject order = orders.optJSONObject(0);
-                        if (order != null) {
-                            bindOrderData(order);
-                        }
-                    }
-                });
-            }
-
-            @Override
-            public void onError(String error) {}
-        });
+    private void showLoadError(String message) {
+        if (!isAdded()) return;
+        requireActivity().runOnUiThread(() -> Toast.makeText(getContext(), message, Toast.LENGTH_LONG).show());
     }
 
     private void bindOrderData(JSONObject order) {
@@ -161,9 +144,9 @@ public class OrderDetailsFragment extends Fragment {
         }
 
         if (tvPickupAddress != null) tvPickupAddress.setText(order.optString("pickup_address", ""));
-        if (tvDestName != null) tvDestName.setText("Receiver");
-        if (tvDestPhone != null) tvDestPhone.setText(order.optString("receiver_phone", ""));
-        if (tvDropAddress != null) tvDropAddress.setText(order.optString("delivery_address", ""));
+        if (tvDestName != null) tvDestName.setText(order.optString("receiver_name", "Not available"));
+        if (tvDestPhone != null) tvDestPhone.setText(order.optString("receiver_phone", "Not available"));
+        if (tvDropAddress != null) tvDropAddress.setText(order.optString("delivery_address", "Not available"));
 
         String partner = order.optString("assigned_partner", "");
         boolean hasAssignedPartner = !partner.isEmpty() && !"null".equalsIgnoreCase(partner) &&
@@ -216,8 +199,8 @@ public class OrderDetailsFragment extends Fragment {
             }
         }
 
-        if (tvItemType != null) tvItemType.setText(order.optString("item_description", "Package"));
-        if (tvItemWeight != null) tvItemWeight.setText(order.optString("item_weight", "1.0 kg"));
+        if (tvItemType != null) tvItemType.setText(order.optString("item_description", "Not available"));
+        if (tvItemWeight != null) tvItemWeight.setText(order.optString("item_weight", "Not available"));
 
         double totalAmount = order.optDouble("total_amount", 0.0);
         if (tvPaymentAmount != null) {

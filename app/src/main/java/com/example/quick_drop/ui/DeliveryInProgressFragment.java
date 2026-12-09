@@ -60,8 +60,15 @@ public class DeliveryInProgressFragment extends Fragment {
         }
 
         if (btnArrived != null) {
-            btnArrived.setOnClickListener(v -> 
-                Navigation.findNavController(v).navigate(R.id.action_inProgress_to_proofOfDelivery));
+            btnArrived.setOnClickListener(v -> {
+                if (orderId.isEmpty()) {
+                    Toast.makeText(getContext(), "Active delivery is still loading", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                Bundle args = new Bundle();
+                args.putString("order_id", orderId);
+                Navigation.findNavController(v).navigate(R.id.action_inProgress_to_proofOfDelivery, args);
+            });
         }
 
         View btnCall = view.findViewById(R.id.btnCall);
@@ -80,18 +87,29 @@ public class DeliveryInProgressFragment extends Fragment {
         String token = UserSession.getToken(requireContext());
         if (token.isEmpty()) return;
 
-        ApiClient.getOrdersList(token, new ApiClient.ApiCallback() {
+        if (orderId.isEmpty()) {
+            ApiClient.getPartnerActiveDelivery(token, new ApiClient.ApiCallback() {
+                @Override
+                public void onSuccess(JSONObject response) {
+                    JSONObject activeDelivery = response.optJSONObject("active_delivery");
+                    if (activeDelivery == null) return;
+                    orderId = activeDelivery.optString("order_id", "");
+                    loadOrderDetails();
+                }
+
+                @Override
+                public void onError(String error) { }
+            });
+            return;
+        }
+
+        ApiClient.getOrderDetails(token, orderId, new ApiClient.ApiCallback() {
             @Override
             public void onSuccess(JSONObject response) {
                 if (!isAdded()) return;
                 requireActivity().runOnUiThread(() -> {
-                    JSONArray orders = response.optJSONArray("orders");
-                    if (orders != null && orders.length() > 0) {
-                        JSONObject order = orders.optJSONObject(0);
-                        if (order != null) {
-                            if (orderId.isEmpty()) {
-                                orderId = order.optString("order_id", "");
-                            }
+                    JSONObject order = response;
+                    if (order != null) {
                             String shortId = orderId;
                             if (shortId.length() > 6) shortId = shortId.substring(shortId.length() - 6);
                             if (tvOrderLabel != null) tvOrderLabel.setText("Order #" + shortId);
@@ -102,7 +120,6 @@ public class DeliveryInProgressFragment extends Fragment {
                             if (tvReceiverPhone != null) {
                                 tvReceiverPhone.setText(order.optString("receiver_phone", ""));
                             }
-                        }
                     }
                 });
             }

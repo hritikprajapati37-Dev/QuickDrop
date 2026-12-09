@@ -107,15 +107,15 @@ public class DeliveryHistoryPartnerFragment extends Fragment {
                                         }
                                     }
 
-                                    if (tvDateTime != null) tvDateTime.setText("Recent");
+                                    if (tvDateTime != null) tvDateTime.setText(order.optString("complete_order_time", order.optString("created_at", "Not available")));
                                     if (tvAddress != null) tvAddress.setText(order.optString("delivery_address", ""));
-                                    if (tvPackage != null) tvPackage.setText(order.optString("item_description", "Standard Package"));
+                                    if (tvPackage != null) tvPackage.setText(order.optString("item_description", "Not available"));
 
                                     if (btnViewDetails != null) {
                                         btnViewDetails.setOnClickListener(v -> {
                                             Bundle args = new Bundle();
                                             args.putString("order_id", orderId);
-                                            Navigation.findNavController(v).navigate(R.id.action_history_to_details, args);
+                                            Navigation.findNavController(v).navigate(R.id.proofOfDeliveryFragment, args);
                                         });
                                     }
 

@@ -89,18 +89,15 @@ public class DestinationDeliveryFragment extends Fragment implements OnMapReadyC
         String token = UserSession.getToken(requireContext());
         if (token.isEmpty()) return;
 
-        ApiClient.getOrdersList(token, new ApiClient.ApiCallback() {
+        if (orderId.isEmpty()) return;
+
+        ApiClient.getOrderDetails(token, orderId, new ApiClient.ApiCallback() {
             @Override
             public void onSuccess(JSONObject response) {
                 if (!isAdded()) return;
                 requireActivity().runOnUiThread(() -> {
-                    JSONArray orders = response.optJSONArray("orders");
-                    if (orders != null && orders.length() > 0) {
-                        JSONObject order = orders.optJSONObject(0);
-                        if (order != null) {
-                            if (orderId.isEmpty()) {
-                                orderId = order.optString("order_id", "");
-                            }
+                    JSONObject order = response;
+                    if (order != null) {
                             String shortId = orderId;
                             if (shortId.length() > 6) shortId = shortId.substring(shortId.length() - 6);
                             if (tvOrderID != null) tvOrderID.setText("#" + shortId);
@@ -120,7 +117,6 @@ public class DestinationDeliveryFragment extends Fragment implements OnMapReadyC
                             }
 
                             updateMap();
-                        }
                     }
                 });
             }

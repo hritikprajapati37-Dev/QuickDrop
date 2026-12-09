@@ -7,7 +7,7 @@ This document outlines the API endpoints designed to power the upcoming **Receiv
 ## 1. Receiver Website API
 The Receiver website is unauthenticated and does not require user registration. Receivers access tracking and delivery confirmation using secure, high-entropy, order-specific tracking tokens.
 
-### Track Order & Retrieve Delivery OTP
+### Track Order Status
 - **URL**: `/api/track/<tracking_token>`
 - **Method**: `GET`
 - **Auth Required**: None (Authorized via tracking token)
@@ -19,13 +19,12 @@ The Receiver website is unauthenticated and does not require user registration. 
     "pickup_verified": true,
     "delivered": false,
     "item_description": "Office Documents",
-    "delivery_address": "789 Park Avenue, City",
-    "delivery_otp": "654321"
+    "delivery_address": "789 Park Avenue, City"
   }
   ```
 - **Notes**: 
-  - `delivery_otp` is only exposed when `pickup_verified` is `true` and `delivered` is `false`.
-  - Pickup OTP is **never** exposed on the receiver website.
+- No OTP is exposed through public tracking links.
+- The authenticated sender app retrieves the receiver OTP only from `/api/orders/<order_id>/otps`, after the partner records `ARRIVED_AT_DESTINATION`.
 
 ---
 

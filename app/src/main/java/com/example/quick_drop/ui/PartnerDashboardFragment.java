@@ -272,7 +272,7 @@ public class PartnerDashboardFragment extends Fragment {
                 tvETA.setText("Arrived at Pickup");
             } else if ("PICKED_UP".equalsIgnoreCase(activeStatus) || "IN_TRANSIT".equalsIgnoreCase(activeStatus)) {
                 tvETA.setText("In Transit to Destination");
-            } else if ("ARRIVED_DESTINATION".equalsIgnoreCase(activeStatus)) {
+            } else if (isArrivedAtDestination(activeStatus)) {
                 tvETA.setText("Arrived at Destination");
             } else {
                 tvETA.setText("Assigned — In Progress");
@@ -283,15 +283,22 @@ public class PartnerDashboardFragment extends Fragment {
             if (!activeOrderId.isEmpty()) {
                 Bundle args = new Bundle();
                 args.putString("order_id", activeOrderId);
-                if (pickupVerified || "PICKED_UP".equalsIgnoreCase(activeStatus) || "IN_TRANSIT".equalsIgnoreCase(activeStatus) || "ARRIVED_DESTINATION".equalsIgnoreCase(activeStatus)) {
+                if ("ASSIGNED".equalsIgnoreCase(activeStatus)) {
+                    Navigation.findNavController(v).navigate(R.id.destinationDeliveryFragment, args);
+                } else if ("ARRIVED_PICKUP".equalsIgnoreCase(activeStatus)) {
+                    Navigation.findNavController(v).navigate(R.id.pickupConfirmationFragment, args);
+                } else if (pickupVerified || "PICKED_UP".equalsIgnoreCase(activeStatus) || "IN_TRANSIT".equalsIgnoreCase(activeStatus) || isArrivedAtDestination(activeStatus)) {
                     Navigation.findNavController(v).navigate(R.id.proofOfDeliveryFragment, args);
-                } else {
-                    Navigation.findNavController(v).navigate(R.id.orderDetailsFragment, args);
                 }
             }
         };
 
         if (btnViewDelivery != null) btnViewDelivery.setOnClickListener(openOrderListener);
         if (cardActiveDelivery != null) cardActiveDelivery.setOnClickListener(openOrderListener);
+    }
+
+    private boolean isArrivedAtDestination(String status) {
+        return "ARRIVED_AT_DESTINATION".equalsIgnoreCase(status)
+                || "ARRIVED_DESTINATION".equalsIgnoreCase(status);
     }
 }

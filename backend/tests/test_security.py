@@ -49,6 +49,14 @@ class QuickDropSecurityTestCase(unittest.TestCase):
             })
             self.partner_token = res.get_json().get("token")
 
+            res = self.client.post("/api/auth/signup", json={
+                "phone": "9144444444",
+                "name": "Other Delivery Partner",
+                "password": "password123",
+                "role": "PARTNER"
+            })
+            self.other_partner_token = res.get_json().get("token")
+
             # Create Admin
             res = self.client.post("/api/auth/signup", json={
                 "phone": "9044444444",
@@ -110,6 +118,21 @@ class QuickDropSecurityTestCase(unittest.TestCase):
         data = res.get_json()
         order_id = data["order_id"]
 
+        self.assertEqual(self.client.post(
+            f"/api/orders/{order_id}/pay",
+            headers={"Authorization": f"Bearer {self.sender_a_token}"}
+        ).status_code, 200)
+        self.assertEqual(self.client.post(
+            "/api/delivery/accept",
+            headers={"Authorization": f"Bearer {self.partner_token}"},
+            json={"order_id": order_id}
+        ).status_code, 200)
+        self.assertEqual(self.client.post(
+            "/api/delivery/arrived-pickup",
+            headers={"Authorization": f"Bearer {self.partner_token}"},
+            json={"order_id": order_id}
+        ).status_code, 200)
+
         for _ in range(3):
             verify_res = self.client.post("/api/delivery/verify-pickup",
                 headers={"Authorization": f"Bearer {self.partner_token}"},
@@ -122,6 +145,20 @@ class QuickDropSecurityTestCase(unittest.TestCase):
             json={"order_id": order_id, "otp": "999999"}
         )
         self.assertEqual(verify_res_4.status_code, 429)
+
+    def test_partner_cannot_access_another_partners_order(self):
+        """Changing an order id must not reveal or advance another partner's delivery."""
+        created = self.client.post("/api/orders",
+            headers={"Authorization": f"Bearer {self.sender_a_token}"},
+            json={"receiver_phone": "9988776655", "pickup_address": "A", "delivery_address": "B"}
+        ).get_json()
+        order_id = created["order_id"]
+        self.assertEqual(self.client.post(f"/api/orders/{order_id}/pay", headers={"Authorization": f"Bearer {self.sender_a_token}"}).status_code, 200)
+        self.assertEqual(self.client.post("/api/delivery/accept", headers={"Authorization": f"Bearer {self.partner_token}"}, json={"order_id": order_id}).status_code, 200)
+
+        self.assertEqual(self.client.get(f"/api/orders/{order_id}", headers={"Authorization": f"Bearer {self.other_partner_token}"}).status_code, 403)
+        self.assertEqual(self.client.post("/api/delivery/arrived-pickup", headers={"Authorization": f"Bearer {self.other_partner_token}"}, json={"order_id": order_id}).status_code, 400)
+        self.assertEqual(self.client.post("/api/delivery/verify-pickup", headers={"Authorization": f"Bearer {self.other_partner_token}"}, json={"order_id": order_id, "otp": created["pickup_otp"]}).status_code, 404)
 
     def test_admin_access_allowed(self):
         """Test admin can access admin oversight endpoints"""
