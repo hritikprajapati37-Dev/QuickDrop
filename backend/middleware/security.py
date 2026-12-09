@@ -5,7 +5,9 @@ from flask import jsonify, request
 import bcrypt
 import jwt
 
-JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "quickdrop_fixed_jwt_secret_key_2026_prod")
+JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY")
+if not JWT_SECRET_KEY:
+    raise RuntimeError("JWT_SECRET_KEY environment variable is required and cannot be empty.")
 
 def hash_secret(secret_str: str) -> str:
     salt = bcrypt.gensalt(rounds=12)

@@ -14,18 +14,8 @@ public class ApiClient {
     private static final String TAG = "ApiClient";
     private static final String DIAG_TAG = "QuickDrop_Diag";
 
-    // Verified Deployed Render Backend URL over HTTPS
-    private static final String PRODUCTION_URL = "https://quickdrop-bhd9.onrender.com";
-
-    // Cloudflare API key / Access token
-    private static final String CLOUDFLARE_API_KEY = com.example.quick_drop.BuildConfig.CLOUDFLARE_API_KEY;
-
-    private static void applyDefaultHeaders(HttpURLConnection conn) {
-        if (CLOUDFLARE_API_KEY != null && !CLOUDFLARE_API_KEY.isEmpty()) {
-            conn.setRequestProperty("X-Cloudflare-Key", CLOUDFLARE_API_KEY);
-            conn.setRequestProperty("CF-Access-Client-Key", CLOUDFLARE_API_KEY);
-        }
-    }
+    // Cloudflare Worker API Gateway Base URL
+    private static final String PRODUCTION_URL = "https://quickdrop.hritikprajapati37.workers.dev/";
 
     // Local development configuration (Set USE_LOCAL_DEV to true when testing locally without external internet/DNS)
     private static final boolean USE_LOCAL_DEV = false;
@@ -70,7 +60,7 @@ public class ApiClient {
                 URL url = new URL(getBaseUrl() + endpoint);
                 Log.d(TAG, "Executing POST " + url);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                applyDefaultHeaders(conn);
+                
                 conn.setRequestMethod("POST");
                 conn.setRequestProperty("Content-Type", "application/json; utf-8");
                 conn.setRequestProperty("Accept", "application/json");
@@ -123,7 +113,7 @@ public class ApiClient {
                 URL url = new URL(getBaseUrl() + endpoint);
                 Log.d(TAG, "Executing POST " + url);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                applyDefaultHeaders(conn);
+                
                 conn.setRequestMethod("POST");
                 conn.setRequestProperty("Content-Type", "application/json; utf-8");
                 conn.setRequestProperty("Accept", "application/json");
@@ -173,7 +163,7 @@ public class ApiClient {
             try {
                 URL url = new URL(getBaseUrl() + endpoint);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                applyDefaultHeaders(conn);
+                
                 conn.setRequestMethod("POST");
                 conn.setRequestProperty("Authorization", "Bearer " + token);
                 conn.setRequestProperty("Content-Type", "application/json; utf-8");
@@ -223,7 +213,7 @@ public class ApiClient {
             try {
                 URL url = new URL(getBaseUrl() + endpoint);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                applyDefaultHeaders(conn);
+                
                 conn.setRequestMethod("POST");
                 conn.setRequestProperty("Authorization", "Bearer " + token);
                 conn.setRequestProperty("Content-Type", "application/json; utf-8");
@@ -274,7 +264,7 @@ public class ApiClient {
             try {
                 URL url = new URL(getBaseUrl() + endpoint);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                applyDefaultHeaders(conn);
+                
                 conn.setRequestMethod("POST");
                 conn.setRequestProperty("Authorization", "Bearer " + token);
                 conn.setRequestProperty("Content-Type", "application/json; utf-8");
@@ -323,7 +313,7 @@ public class ApiClient {
             try {
                 URL url = new URL(getBaseUrl() + endpoint);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                applyDefaultHeaders(conn);
+                
                 conn.setRequestMethod("POST");
                 conn.setRequestProperty("Authorization", "Bearer " + token);
                 conn.setRequestProperty("Content-Type", "application/json; utf-8");
@@ -372,7 +362,7 @@ public class ApiClient {
             try {
                 URL url = new URL(getBaseUrl() + endpoint);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                applyDefaultHeaders(conn);
+                
                 conn.setRequestMethod("GET");
                 conn.setRequestProperty("Authorization", "Bearer " + token);
                 conn.setRequestProperty("Accept", "application/json");
@@ -411,7 +401,7 @@ public class ApiClient {
             try {
                 URL url = new URL(getBaseUrl() + endpoint);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                applyDefaultHeaders(conn);
+                
                 conn.setRequestMethod("POST");
                 conn.setRequestProperty("Authorization", "Bearer " + token);
                 conn.setRequestProperty("Content-Type", "application/json; utf-8");
@@ -461,7 +451,7 @@ public class ApiClient {
             try {
                 URL url = new URL(getBaseUrl() + endpoint);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                applyDefaultHeaders(conn);
+                
                 conn.setRequestMethod("POST");
                 conn.setRequestProperty("Authorization", "Bearer " + token);
                 conn.setRequestProperty("Content-Type", "application/json; utf-8");
@@ -511,7 +501,7 @@ public class ApiClient {
             try {
                 URL url = new URL(getBaseUrl() + endpoint);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                applyDefaultHeaders(conn);
+                
                 conn.setRequestMethod("GET");
                 conn.setRequestProperty("Authorization", "Bearer " + token);
                 conn.setRequestProperty("Accept", "application/json");
@@ -550,7 +540,7 @@ public class ApiClient {
             try {
                 URL url = new URL(getBaseUrl() + endpoint);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                applyDefaultHeaders(conn);
+                
                 conn.setRequestMethod("GET");
                 conn.setRequestProperty("Authorization", "Bearer " + token);
                 conn.setRequestProperty("Accept", "application/json");
@@ -589,7 +579,7 @@ public class ApiClient {
             try {
                 URL url = new URL(getBaseUrl() + endpoint);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                applyDefaultHeaders(conn);
+                
                 conn.setRequestMethod("GET");
                 conn.setRequestProperty("Authorization", "Bearer " + token);
                 conn.setRequestProperty("Accept", "application/json");
@@ -631,7 +621,7 @@ public class ApiClient {
             try {
                 URL url = new URL(getBaseUrl() + endpoint);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                applyDefaultHeaders(conn);
+                
                 conn.setRequestMethod("GET");
                 conn.setRequestProperty("Authorization", "Bearer " + token);
                 conn.setRequestProperty("Accept", "application/json");
@@ -664,7 +654,7 @@ public class ApiClient {
             try {
                 URL url = new URL(getBaseUrl() + endpoint);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                applyDefaultHeaders(conn);
+                
                 conn.setRequestMethod("GET");
                 conn.setRequestProperty("Authorization", "Bearer " + token);
                 conn.setRequestProperty("Accept", "application/json");
@@ -703,7 +693,7 @@ public class ApiClient {
             try {
                 URL url = new URL(getBaseUrl() + endpoint);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                applyDefaultHeaders(conn);
+                
                 conn.setRequestMethod("POST");
                 conn.setRequestProperty("Authorization", "Bearer " + token);
                 conn.setRequestProperty("Content-Type", "application/json; utf-8");
@@ -752,7 +742,7 @@ public class ApiClient {
             try {
                 URL url = new URL(getBaseUrl() + endpoint);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                applyDefaultHeaders(conn);
+                
                 conn.setRequestMethod("POST");
                 conn.setRequestProperty("Authorization", "Bearer " + token);
                 conn.setRequestProperty("Content-Type", "application/json; utf-8");
@@ -805,7 +795,7 @@ public class ApiClient {
             try {
                 URL url = new URL(getBaseUrl() + endpoint);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                applyDefaultHeaders(conn);
+                
                 conn.setRequestMethod("POST");
                 conn.setRequestProperty("Authorization", "Bearer " + token);
                 if (idempotencyKey != null && !idempotencyKey.isEmpty()) {
@@ -872,7 +862,7 @@ public class ApiClient {
             try {
                 URL url = new URL(getBaseUrl() + endpoint);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                applyDefaultHeaders(conn);
+                
                 conn.setRequestMethod("POST");
                 conn.setRequestProperty("Authorization", "Bearer " + token);
                 conn.setRequestProperty("Content-Type", "application/json; utf-8");
@@ -925,7 +915,7 @@ public class ApiClient {
             try {
                 URL url = new URL(getBaseUrl() + endpoint);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                applyDefaultHeaders(conn);
+                
                 conn.setRequestMethod("GET");
                 conn.setRequestProperty("Authorization", "Bearer " + token);
                 conn.setRequestProperty("Accept", "application/json");
@@ -964,7 +954,7 @@ public class ApiClient {
             try {
                 URL url = new URL(getBaseUrl() + endpoint);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                applyDefaultHeaders(conn);
+                
                 conn.setRequestMethod("GET");
                 conn.setRequestProperty("Authorization", "Bearer " + token);
                 conn.setRequestProperty("Accept", "application/json");
@@ -1003,7 +993,7 @@ public class ApiClient {
             try {
                 URL url = new URL(getBaseUrl() + endpoint);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                applyDefaultHeaders(conn);
+                
                 conn.setRequestMethod("PUT");
                 conn.setRequestProperty("Authorization", "Bearer " + token);
                 conn.setRequestProperty("Content-Type", "application/json; utf-8");
