@@ -1,36 +1,32 @@
 /**
- * Cloudflare Worker edge gateway for the QuickDrop Flask service.
+ * QuickDrop website static-asset Worker.
  *
- * Flask, PyMongo, and bcrypt remain on the Python application host. The
- * Worker proxies every request so authentication, MongoDB access, rate
- * limiting, and existing static-file handling keep their server-side behavior.
+ * API routes deliberately are not proxied to an external host. The previous
+ * gateway required BACKEND_ORIGIN and made the whole site return a 503 when no
+ * Render/Flask host had been configured. A Cloudflare-only API migration must
+ * be deployed before /api routes can return live data.
  */
+const API_MIGRATION_RESPONSE = {
+  error: "QuickDrop API migration is not deployed.",
+  detail: "This Worker serves the website without an external backend. Live API requests require the Cloudflare MongoDB/Workers migration described in WEBSITE_CLOUDFLARE_DEPLOYMENT_REPORT.md.",
+};
+
 export default {
   async fetch(request, env) {
-    if (!env.BACKEND_ORIGIN) {
-      return new Response(
-        "QuickDrop Worker is not configured. Set BACKEND_ORIGIN with `wrangler secret put BACKEND_ORIGIN`.",
-        { status: 503, headers: { "content-type": "text/plain; charset=utf-8" } },
-      );
+    const url = new URL(request.url);
+
+    if (url.pathname === "/") {
+      return Response.redirect(new URL("/admin.html", url), 302);
     }
 
-    let origin;
-    try {
-      origin = new URL(env.BACKEND_ORIGIN);
-    } catch {
-      return new Response("BACKEND_ORIGIN must be an absolute https URL.", { status: 503 });
+    if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
+      return Response.json(API_MIGRATION_RESPONSE, {
+        status: 503,
+        headers: { "cache-control": "no-store" },
+      });
     }
 
-    if (origin.protocol !== "https:") {
-      return new Response("BACKEND_ORIGIN must use https.", { status: 503 });
-    }
-
-    const incoming = new URL(request.url);
-    const upstreamUrl = new URL(incoming.pathname + incoming.search, origin);
-    const headers = new Headers(request.headers);
-    headers.set("X-Forwarded-Host", incoming.host);
-    headers.set("X-Forwarded-Proto", incoming.protocol.replace(":", ""));
-
-    return fetch(upstreamUrl, new Request(request, { headers }));
+    // Static Assets preserves content types and supports direct URL refreshes.
+    return env.ASSETS.fetch(request);
   },
 };

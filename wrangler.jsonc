@@ -2,5 +2,11 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "quickdrop-edge-gateway",
   "main": "worker.js",
-  "compatibility_date": "2026-12-09"
+  "compatibility_date": "2026-12-09",
+  "assets": {
+    "directory": "./website/admin_reciver",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "run_worker_first": true
+  }
 }
