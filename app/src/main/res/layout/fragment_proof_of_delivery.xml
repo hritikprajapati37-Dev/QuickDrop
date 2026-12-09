@@ -190,6 +190,7 @@
 
             <!-- Verification Card -->
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/deliveryOtpCard"
                 style="@style/Stitch.Card.Level1"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -246,6 +247,7 @@
 
             <!-- Handed To Card -->
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/handedToCard"
                 style="@style/Stitch.Card.Level1"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -310,6 +312,7 @@
 
             <!-- Notes Card -->
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/deliveryNotesCard"
                 style="@style/Stitch.Card.Level1"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

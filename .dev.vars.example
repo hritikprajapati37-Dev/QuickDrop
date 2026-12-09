@@ -1,0 +1,3 @@
+# Local-only Worker configuration. Do not commit .dev.vars.
+# The Flask origin must be HTTPS and must host the existing backend.app:app.
+BACKEND_ORIGIN=https://your-flask-service.example.com

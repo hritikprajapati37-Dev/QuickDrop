@@ -151,7 +151,9 @@ public class DeliveryRequestDetailsFragment extends Fragment implements OnMapRea
                 requireActivity().runOnUiThread(() -> {
                     Toast.makeText(getContext(), "Delivery accepted successfully!", Toast.LENGTH_SHORT).show();
                     try {
-                        Navigation.findNavController(v).navigate(R.id.action_details_to_destDelivery);
+                        Bundle args = new Bundle();
+                        args.putString("order_id", orderId);
+                        Navigation.findNavController(v).navigate(R.id.action_details_to_destDelivery, args);
                     } catch (Exception e) {
                         Navigation.findNavController(v).navigateUp();
                     }

@@ -76,8 +76,7 @@ public class PartnerMapFragment extends Fragment implements OnMapReadyCallback {
                     LatLng currentLatLng = new LatLng(location.getLatitude(), location.getLongitude());
                     googleMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLatLng, 15.0f));
                 } else {
-                    LatLng defaultLatLng = new LatLng(12.9716, 77.5946);
-                    googleMap.animateCamera(CameraUpdateFactory.newLatLngZoom(defaultLatLng, 15.0f));
+                    Toast.makeText(getContext(), "Current location is unavailable", Toast.LENGTH_LONG).show();
                 }
             });
             Toast.makeText(getContext(), "Centering on current location", Toast.LENGTH_SHORT).show();

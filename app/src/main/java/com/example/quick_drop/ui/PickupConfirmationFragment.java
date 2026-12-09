@@ -60,22 +60,18 @@ public class PickupConfirmationFragment extends Fragment {
         String token = UserSession.getToken(requireContext());
         if (token.isEmpty()) return;
 
-        ApiClient.getOrdersList(token, new ApiClient.ApiCallback() {
+        if (orderId.isEmpty()) return;
+
+        ApiClient.getOrderDetails(token, orderId, new ApiClient.ApiCallback() {
             @Override
             public void onSuccess(JSONObject response) {
                 if (!isAdded()) return;
                 requireActivity().runOnUiThread(() -> {
-                    JSONArray orders = response.optJSONArray("orders");
-                    if (orders != null && orders.length() > 0) {
-                        JSONObject order = orders.optJSONObject(0);
-                        if (order != null) {
-                            if (orderId.isEmpty()) {
-                                orderId = order.optString("order_id", "");
-                            }
+                    JSONObject order = response;
+                    if (order != null) {
                             if (tvPickupAddress != null) {
                                 tvPickupAddress.setText(order.optString("pickup_address", ""));
                             }
-                        }
                     }
                 });
             }
@@ -104,7 +100,9 @@ public class PickupConfirmationFragment extends Fragment {
                 requireActivity().runOnUiThread(() -> {
                     Toast.makeText(getContext(), "Pickup verified! Navigating to drop-off.", Toast.LENGTH_SHORT).show();
                     try {
-                        Navigation.findNavController(v).navigate(R.id.action_pickupConfirmation_to_deliveryInProgress);
+                        Bundle args = new Bundle();
+                        args.putString("order_id", orderId);
+                        Navigation.findNavController(v).navigate(R.id.action_pickupConfirmation_to_deliveryInProgress, args);
                     } catch (Exception e) {
                         Navigation.findNavController(v).navigateUp();
                     }

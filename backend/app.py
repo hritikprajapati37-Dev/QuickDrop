@@ -1,9 +1,9 @@
 import os
+import hashlib
 from datetime import datetime
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 from flask_limiter import Limiter
-from flask_limiter.util import get_remote_address
 from backend.services.db_service import init_db, get_db
 from backend.routes.auth_routes import auth_bp
 from backend.routes.order_routes import order_bp
@@ -13,13 +13,22 @@ from backend.routes.admin_routes import admin_bp
 app = Flask(__name__, static_folder='../', static_url_path='')
 
 app.config['MAX_CONTENT_LENGTH'] = 1 * 1024 * 1024  # 1MB max request size
+app.config['RATELIMIT_HEADERS_ENABLED'] = True
 
 CORS(app, resources={r"/*": {"origins": "*"}}, supports_credentials=True)
 
+def rate_limit_key():
+    """Rate-limit authenticated callers separately when a hosting proxy shares an IP."""
+    authorization = request.headers.get("Authorization", "")
+    if authorization.startswith("Bearer "):
+        token_fingerprint = hashlib.sha256(authorization[7:].encode("utf-8")).hexdigest()[:24]
+        return "token:" + token_fingerprint
+    return request.headers.get("X-Forwarded-For", request.remote_addr or "anonymous").split(",")[0].strip()
+
 limiter = Limiter(
     app=app,
-    key_func=get_remote_address,
-    default_limits=["200 per day", "50 per hour"],
+    key_func=rate_limit_key,
+    default_limits=["2000 per day", "300 per hour"],
     storage_uri="memory://"
 )
 
@@ -54,7 +63,11 @@ def internal_error(e):
 
 @app.errorhandler(429)
 def rate_limit_exceeded(e):
-    return jsonify({"error": "Rate limit exceeded. Please try again later."}), 429
+    response = jsonify({"error": "Rate limit exceeded. Please try again later."})
+    retry_after = getattr(e, "retry_after", None)
+    if retry_after is not None:
+        response.headers["Retry-After"] = str(max(1, int(retry_after)))
+    return response, 429
 
 # Register blueprints
 app.register_blueprint(auth_bp)
