@@ -1,5 +1,9 @@
 import os
 import uuid
+import bcrypt
+import jwt
+from datetime import datetime, timedelta
+from functools import wraps
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -8,6 +12,11 @@ from pymongo import MongoClient, ReturnDocument
 
 backend_dir = Path(__file__).resolve().parent
 load_dotenv(backend_dir / ".env")
+load_dotenv(backend_dir.parents[2] / "backend" / ".env")
+JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "").strip()
+
+if not JWT_SECRET_KEY:
+    raise RuntimeError("JWT_SECRET_KEY is not configured. Set it in backend/.env")
 
 mongo_uri = os.getenv("MONGO_URI", "").strip()
 if mongo_uri and not mongo_uri.startswith(("mongodb://", "mongodb+srv://")):
@@ -45,6 +54,8 @@ def public_document(document):
         return None
     document = dict(document)
     document.pop("_id", None)
+    document.pop("password", None)
+    document.pop("password_hash", None)
     return document
 
 
@@ -55,7 +66,7 @@ def public_documents(documents):
 @app.after_request
 def add_cors_headers(response):
     response.headers["Access-Control-Allow-Origin"] = "*"
-    response.headers["Access-Control-Allow-Headers"] = "Content-Type"
+    response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
     response.headers["Access-Control-Allow-Methods"] = "GET, POST, PATCH, DELETE, OPTIONS"
     return response
 
@@ -73,6 +84,53 @@ def static_files(filename):
     return jsonify({"error": "Not found"}), 404
 
 
+
+def admin_required(view):
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        if request.method == "OPTIONS":
+            return "", 204
+        auth_header = request.headers.get("Authorization", "")
+        if not auth_header.startswith("Bearer "):
+            return jsonify({"error": "Admin sign-in required"}), 401
+        try:
+            payload = jwt.decode(auth_header[7:], JWT_SECRET_KEY, algorithms=["HS256"])
+        except jwt.InvalidTokenError:
+            return jsonify({"error": "Admin session expired. Sign in again."}), 401
+        if payload.get("role") != "ADMIN":
+            return jsonify({"error": "Admin access required"}), 403
+        request.admin = payload
+        return view(*args, **kwargs)
+    return wrapped
+
+
+@app.route("/api/login", methods=["POST", "OPTIONS"])
+def admin_login():
+    if request.method == "OPTIONS":
+        return "", 204
+    data = request.get_json(silent=True) or {}
+    email = str(data.get("email", "")).strip().lower()
+    password = str(data.get("password", ""))
+    user = users_collection.find_one({"email": email}) if email else None
+    stored_password = (user or {}).get("password", "")
+    try:
+        password_ok = bool(stored_password) and bcrypt.checkpw(password.encode("utf-8"), stored_password.encode("utf-8"))
+    except (ValueError, TypeError):
+        password_ok = False
+    if not user or not password_ok:
+        return jsonify({"error": "Invalid email or password"}), 401
+    if user.get("role") != "ADMIN":
+        return jsonify({"error": "This account does not have admin access"}), 403
+    now = datetime.utcnow()
+    token = jwt.encode({
+        "sub": str(user["_id"]),
+        "role": "ADMIN",
+        "email": email,
+        "iat": now,
+        "exp": now + timedelta(hours=8),
+    }, JWT_SECRET_KEY, algorithm="HS256")
+    return jsonify({"token": token, "name": user.get("name", user.get("full_name", "Admin"))})
+
 @app.route("/api/health")
 def health():
     try:
@@ -83,29 +141,22 @@ def health():
 
 
 @app.route("/api/bootstrap")
+@admin_required
 def bootstrap():
     users = public_documents(users_collection.find({}))
     orders = public_documents(orders_collection.find({}))
-
-    if not users and not orders:
-        users_collection.insert_many([dict(user) for user in DEFAULT_USERS])
-        orders_collection.insert_many([dict(order) for order in DEFAULT_ORDERS])
-        users = DEFAULT_USERS
-        orders = DEFAULT_ORDERS
 
     return jsonify({"users": users, "orders": orders})
 
 
 @app.route("/api/reset", methods=["POST"])
+@admin_required
 def reset_data():
-    users_collection.delete_many({})
-    orders_collection.delete_many({})
-    users_collection.insert_many([dict(user) for user in DEFAULT_USERS])
-    orders_collection.insert_many([dict(order) for order in DEFAULT_ORDERS])
-    return jsonify({"users": DEFAULT_USERS, "orders": DEFAULT_ORDERS})
+    return jsonify({"error": "Resetting live users and orders is disabled"}), 410
 
 
 @app.route("/api/users", methods=["GET", "POST", "OPTIONS"])
+@admin_required
 def users():
     if request.method == "OPTIONS":
         return "", 204
@@ -122,6 +173,7 @@ def users():
 
 
 @app.route("/api/users/<id>/status", methods=["PATCH", "OPTIONS"])
+@admin_required
 def update_user_status(id):
     if request.method == "OPTIONS":
         return "", 204
@@ -138,6 +190,7 @@ def update_user_status(id):
 
 
 @app.route("/api/users/<id>", methods=["DELETE", "OPTIONS"])
+@admin_required
 def delete_user(id):
     if request.method == "OPTIONS":
         return "", 204
@@ -149,6 +202,7 @@ def delete_user(id):
 
 
 @app.route("/api/orders", methods=["GET", "POST", "DELETE", "OPTIONS"])
+@admin_required
 def orders():
     if request.method == "OPTIONS":
         return "", 204
@@ -169,6 +223,7 @@ def orders():
 
 
 @app.route("/api/orders/lookup")
+@admin_required
 def lookup_order():
     order_id = request.args.get("orderId", "#QD-9284")
     order = orders_collection.find_one({"order_id": order_id})
@@ -178,6 +233,7 @@ def lookup_order():
 
 
 @app.route("/api/orders/status", methods=["PATCH", "OPTIONS"])
+@admin_required
 def update_order_status():
     if request.method == "OPTIONS":
         return "", 204
@@ -195,5 +251,5 @@ def update_order_status():
 
 
 if __name__ == "__main__":
-    port = int(os.getenv("PORT", "5000"))
+    port = int(os.getenv("PORT", "5001"))
     app.run(host="localhost", port=port, debug=True)

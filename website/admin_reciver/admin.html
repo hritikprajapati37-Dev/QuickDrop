@@ -945,13 +945,49 @@
         grid-template-columns: 1fr;
       }
     }
+
+    .admin-layout[hidden] { display: none !important; }
+    .admin-login-screen {
+      min-height: 100vh; display: grid; place-items: center; padding: 24px;
+      background: radial-gradient(circle at top right, #e0e7ff, transparent 38%), var(--bg);
+    }
+    .admin-login-card {
+      width: min(100%, 420px); padding: 34px; background: var(--card-bg);
+      border: 1px solid var(--border); border-radius: 22px; box-shadow: var(--shadow-lg);
+    }
+    .admin-login-card h1 { margin: 20px 0 6px; color: var(--primary-dark); font-size: 24px; }
+    .admin-login-card p { color: var(--muted); font-size: 14px; line-height: 1.5; }
+    .admin-login-card label { display: block; margin: 18px 0 7px; font-size: 13px; font-weight: 700; }
+    .admin-login-card input {
+      width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); outline: none;
+    }
+    .admin-login-card input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-tint); }
+    .admin-login-submit { width: 100%; justify-content: center; margin-top: 22px; }
+    .admin-login-error { min-height: 20px; margin-top: 12px; color: var(--red); font-size: 13px; }
+    .admin-login-submit:disabled { opacity: .65; cursor: wait; }
   </style>
 </head>
 
 <body>
+  <section class="admin-login-screen" id="adminLoginScreen" aria-labelledby="adminLoginTitle">
+    <form class="admin-login-card" id="adminLoginForm" autocomplete="on">
+      <div class="brand-icon-box" style="width: 48px; height: 48px;">
+        <span class="material-symbols-outlined">local_shipping</span>
+      </div>
+      <h1 id="adminLoginTitle">Admin sign in</h1>
+      <p>Sign in with a QuickDrop admin account to open the operations dashboard.</p>
+      <label for="adminEmail">Admin email</label>
+      <input id="adminEmail" name="email" type="email" autocomplete="username" required>
+      <label for="adminPassword">Password</label>
+      <input id="adminPassword" name="password" type="password" autocomplete="current-password" required>
+      <button class="btn-create-delivery admin-login-submit" id="adminLoginSubmit" type="submit">Sign in</button>
+      <div class="admin-login-error" id="adminLoginError" role="alert" aria-live="polite"></div>
+    </form>
+  </section>
 
 
-  <div class="admin-layout">
+
+  <div class="admin-layout" id="adminLayout" hidden>
     <!-- Sidebar Navigation -->
     <aside class="admin-sidebar">
       <div class="admin-brand" onclick="switchAdminTab('dashboard')" style="cursor: pointer;"
@@ -1025,14 +1061,11 @@
             <span class="material-symbols-outlined" style="font-size: 18px;">add</span>
             Create Delivery
           </button>
+          <button class="btn-secondary-action" type="button" onclick="adminSignOut()">Sign out</button>
 
           <button class="icon-circle-btn" onclick="openNotificationsModal()" title="View Dispatch Alerts">
             <span class="material-symbols-outlined">notifications</span>
             <div class="red-count-badge" id="notifBadge">3</div>
-          </button>
-
-          <button class="icon-circle-btn" onclick="resetDefaultData()" title="Reset Demo Data">
-            <span class="material-symbols-outlined">restart_alt</span>
           </button>
 
           <div class="admin-profile-pill" onclick="openAdminProfileModal()" style="cursor: pointer;"
@@ -1542,144 +1575,20 @@
   </div>
 
   <script>
-    // LocalStorage Synced State
-    const DEFAULT_USERS = [
-      {
-        id: "usr_c1",
-        full_name: "Alex Morgan",
-        email: "alex.morgan@quickdrop.io",
-        mobile_number: "9876543210",
-        role: "consignor",
-        address: "123 Tech Park, Sharma Heights",
-        profile_image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120"
-      },
-      {
-        id: "usr_c2",
-        full_name: "Riya Shah",
-        email: "riya.shah@quickdrop.io",
-        mobile_number: "9823456789",
-        role: "consignor",
-        address: "45 Galleria Mall Rd, Sector 4",
-        profile_image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=120"
-      },
-      {
-        id: "usr_d1",
-        full_name: "Rahul Sharma",
-        email: "rahul.rider@quickdrop.io",
-        mobile_number: "9898765432",
-        role: "delivery_boy",
-        address: "B-12 Courier Colony, Metro South",
-        vehicle: "Hero Electric Optima",
-        reg_number: "MH 01 AB 1234",
-        status: "Online"
-      },
-      {
-        id: "usr_d2",
-        full_name: "Neha Patel",
-        email: "neha.rider@quickdrop.io",
-        mobile_number: "9887654321",
-        role: "delivery_boy",
-        address: "402 Green View Apts",
-        vehicle: "TVS Jupiter",
-        reg_number: "MH 02 XY 5521",
-        status: "Online"
-      }
-    ];
-
-    const DEFAULT_ORDERS = [
-      {
-        order_id: "#QD-9284",
-        consignor_id: "usr_c1",
-        consignee_name: "Rahul Sharma",
-        consignee_mobile: "9822012345",
-        delivery_boy_id: "usr_d1",
-        pickup_address: "123 Tech Park, Sharma Heights",
-        delivery_address: "456 Elm Street, Apt 4B, Sharma Heights",
-        distance_km: 1.6,
-        delivery_charge: 115,
-        platform_fee: 5,
-        total_amount: 120,
-        order_status: "Picked_Up",
-        otp: "4829",
-        item: {
-          category: "Document Express",
-          sub_category: "Confidential Contract",
-          quantity: 1,
-          weight: "0.5kg"
-        },
-        payment: {
-          transaction_id: "TXN-QD-9284-8831",
-          payment_status: "Paid",
-          total_amount: 120
-        }
-      },
-      {
-        order_id: "#QD-9287",
-        consignor_id: "usr_c1",
-        consignee_name: "Kunal Verma",
-        consignee_mobile: "9845019283",
-        delivery_boy_id: "usr_d1",
-        pickup_address: "123 Tech Park",
-        delivery_address: "456 Elm Street",
-        distance_km: 2.4,
-        delivery_charge: 115,
-        platform_fee: 5,
-        total_amount: 120,
-        order_status: "Delivered",
-        otp: "1194",
-        item: {
-          category: "Document Express",
-          sub_category: "Legal Papers",
-          quantity: 1,
-          weight: "0.5kg"
-        },
-        payment: {
-          transaction_id: "TXN-QD-9287-4102",
-          payment_status: "Paid",
-          total_amount: 120
-        }
-      },
-      {
-        order_id: "#QD-9288",
-        consignor_id: "usr_c2",
-        consignee_name: "Ananya Sen",
-        consignee_mobile: "9833445566",
-        delivery_boy_id: "usr_d2",
-        pickup_address: "88 Innovation Hub",
-        delivery_address: "456 Elm Street, Apt 4B",
-        distance_km: 1.2,
-        delivery_charge: 145,
-        platform_fee: 5,
-        total_amount: 150,
-        order_status: "Assigned",
-        otp: "7743",
-        item: {
-          category: "Groceries",
-          sub_category: "Artisanal Coffee Beans",
-          quantity: 2,
-          weight: "1kg"
-        },
-        payment: {
-          transaction_id: "TXN-QD-9288-7743",
-          payment_status: "Pending",
-          total_amount: 150
-        }
-      }
-    ];
-
+    // Live state is loaded from the authenticated backend.
     const API_BASE = (window.location.protocol === 'file:' || window.location.port === '8080')
-      ? 'http://localhost:5000'
+      ? 'http://localhost:5001'
       : '';
-
-    let users = JSON.parse(localStorage.getItem('qd_users') || JSON.stringify(DEFAULT_USERS));
-    let orders = JSON.parse(localStorage.getItem('qd_orders') || JSON.stringify(DEFAULT_ORDERS));
+    const ADMIN_TOKEN_KEY = 'qd_admin_token';
+    let users = [];
+    let orders = [];
     let dbConnected = false;
 
     async function apiRequest(path, options = {}) {
-      const response = await fetch(`${API_BASE}${path}`, {
-        headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
-        ...options
-      });
+      const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+      const token = sessionStorage.getItem(ADMIN_TOKEN_KEY);
+      if (token && path !== '/api/login') headers.Authorization = `Bearer ${token}`;
+      const response = await fetch(`${API_BASE}${path}`, { ...options, headers });
       if (!response.ok) {
         throw new Error(`API ${response.status}: ${response.statusText}`);
       }
@@ -1696,19 +1605,52 @@
     }
 
     async function syncFromBackend() {
-      try {
-        const data = await apiRequest('/api/bootstrap');
-        if (Array.isArray(data?.users) && Array.isArray(data?.orders)) {
-          users = data.users;
-          orders = data.orders;
-          saveState();
-          initAdmin();
-          updateDbStatusIndicator(true);
-        }
-      } catch (err) {
-        console.warn('Backend API unavailable, using localStorage fallback:', err);
-        updateDbStatusIndicator(false);
+      const data = await apiRequest('/api/bootstrap');
+      if (!Array.isArray(data?.users) || !Array.isArray(data?.orders)) {
+        throw new Error('Backend returned invalid dashboard data');
       }
+      users = data.users;
+      orders = data.orders;
+      initAdmin();
+      updateDbStatusIndicator(true);
+      document.getElementById('adminLoginScreen').hidden = true;
+      document.getElementById('adminLayout').hidden = false;
+    }
+
+    async function loginAdmin(event) {
+      event.preventDefault();
+      const submit = document.getElementById('adminLoginSubmit');
+      const error = document.getElementById('adminLoginError');
+      error.textContent = '';
+      submit.disabled = true;
+      try {
+        const credentials = {
+          email: document.getElementById('adminEmail').value.trim(),
+          password: document.getElementById('adminPassword').value
+        };
+        const result = await apiRequest('/api/login', { method: 'POST', body: JSON.stringify(credentials) });
+        sessionStorage.setItem(ADMIN_TOKEN_KEY, result.token);
+        await syncFromBackend();
+        document.getElementById('adminLoginForm').reset();
+      } catch (err) {
+        sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+        error.textContent = err.message.includes('Failed to fetch')
+          ? 'Cannot reach the admin service. Start the backend and try again.'
+          : err.message.replace(/^API \d+: /, '');
+      } finally {
+        submit.disabled = false;
+      }
+    }
+
+    function adminSignOut() {
+      sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+      users = [];
+      orders = [];
+      updateDbStatusIndicator(false);
+      document.getElementById('adminLayout').hidden = true;
+      document.getElementById('adminLoginScreen').hidden = false;
+      document.getElementById('adminPassword').value = '';
+      document.getElementById('adminLoginError').textContent = '';
     }
 
     function callAndroidBridge(methodName, ...args) {
@@ -1726,8 +1668,7 @@
     }
 
     function saveState() {
-      localStorage.setItem('qd_users', JSON.stringify(users));
-      localStorage.setItem('qd_orders', JSON.stringify(orders));
+      // The backend is the source of truth; records are not cached in browser storage.
     }
 
     function getUser(id) {
@@ -2212,32 +2153,6 @@
       showToast(`Exported ${orders.length} orders to CSV successfully!`);
     }
 
-    async function resetDefaultData() {
-      if (callAndroidBridge('resetDefaultData')) return;
-      if (confirm("Reset all orders and fleet data back to initial demo defaults? This will overwrite local changes.")) {
-        localStorage.removeItem('qd_users');
-        localStorage.removeItem('qd_orders');
-        try {
-          const data = await apiRequest('/api/reset', { method: 'POST' });
-          if (Array.isArray(data?.users) && Array.isArray(data?.orders)) {
-            users = data.users;
-            orders = data.orders;
-            updateDbStatusIndicator(true);
-          } else {
-            users = JSON.parse(JSON.stringify(DEFAULT_USERS));
-            orders = JSON.parse(JSON.stringify(DEFAULT_ORDERS));
-          }
-        } catch (err) {
-          console.warn('Failed to reset MongoDB via API, reset locally:', err);
-          users = JSON.parse(JSON.stringify(DEFAULT_USERS));
-          orders = JSON.parse(JSON.stringify(DEFAULT_ORDERS));
-        }
-        saveState();
-        initAdmin();
-        showToast("Demo data successfully restored to defaults.");
-      }
-    }
-
     function viewOrderDetails(orderId) {
       if (callAndroidBridge('openOrderDetails', orderId)) {
         return;
@@ -2494,9 +2409,16 @@
       }
     });
 
-    window.addEventListener('DOMContentLoaded', () => {
-      initAdmin();
-      syncFromBackend();
+    document.getElementById('adminLoginForm').addEventListener('submit', loginAdmin);
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      if (!sessionStorage.getItem(ADMIN_TOKEN_KEY)) return;
+      try {
+        await syncFromBackend();
+      } catch (err) {
+        adminSignOut();
+        document.getElementById('adminLoginError').textContent = 'Your admin session expired. Sign in again.';
+      }
     });
   </script>
 </body>
