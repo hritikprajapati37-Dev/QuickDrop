@@ -31,6 +31,17 @@ public class ApiClient {
         return PRODUCTION_URL;
     }
 
+    private static URL getUrl(String endpoint) throws Exception {
+        String base = getBaseUrl();
+        if (base.endsWith("/")) {
+            base = base.substring(0, base.length() - 1);
+        }
+        if (!endpoint.startsWith("/")) {
+            endpoint = "/" + endpoint;
+        }
+        return new URL(base + endpoint);
+    }
+
     public interface ApiCallback {
         void onSuccess(JSONObject response);
         void onError(String error);
@@ -57,7 +68,7 @@ public class ApiClient {
         new Thread(() -> {
             String endpoint = "/api/auth/signup";
             try {
-                URL url = new URL(getBaseUrl() + endpoint);
+                URL url = getUrl(endpoint);
                 Log.d(TAG, "Executing POST " + url);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("POST");
@@ -109,7 +120,7 @@ public class ApiClient {
         new Thread(() -> {
             String endpoint = "/api/auth/login";
             try {
-                URL url = new URL(getBaseUrl() + endpoint);
+                URL url = getUrl(endpoint);
                 Log.d(TAG, "Executing POST " + url);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("POST");
@@ -159,7 +170,7 @@ public class ApiClient {
         new Thread(() -> {
             String endpoint = "/api/partner/location";
             try {
-                URL url = new URL(getBaseUrl() + endpoint);
+                URL url = getUrl(endpoint);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("POST");
                 conn.setRequestProperty("Authorization", "Bearer " + token);
@@ -208,7 +219,7 @@ public class ApiClient {
         new Thread(() -> {
             String endpoint = "/api/feedbacks";
             try {
-                URL url = new URL(getBaseUrl() + endpoint);
+                URL url = getUrl(endpoint);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("POST");
                 conn.setRequestProperty("Authorization", "Bearer " + token);
@@ -258,7 +269,7 @@ public class ApiClient {
         new Thread(() -> {
             String endpoint = "/api/delivery/arrived-pickup";
             try {
-                URL url = new URL(getBaseUrl() + endpoint);
+                URL url = getUrl(endpoint);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("POST");
                 conn.setRequestProperty("Authorization", "Bearer " + token);
@@ -306,7 +317,7 @@ public class ApiClient {
         new Thread(() -> {
             String endpoint = "/api/delivery/arrived-destination";
             try {
-                URL url = new URL(getBaseUrl() + endpoint);
+                URL url = getUrl(endpoint);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("POST");
                 conn.setRequestProperty("Authorization", "Bearer " + token);
@@ -354,7 +365,7 @@ public class ApiClient {
         new Thread(() -> {
             String endpoint = "/api/partner/active-delivery";
             try {
-                URL url = new URL(getBaseUrl() + endpoint);
+                URL url = getUrl(endpoint);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("GET");
                 conn.setRequestProperty("Authorization", "Bearer " + token);
@@ -392,7 +403,7 @@ public class ApiClient {
         new Thread(() -> {
             String endpoint = "/api/delivery/verify-pickup";
             try {
-                URL url = new URL(getBaseUrl() + endpoint);
+                URL url = getUrl(endpoint);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("POST");
                 conn.setRequestProperty("Authorization", "Bearer " + token);
@@ -441,7 +452,7 @@ public class ApiClient {
         new Thread(() -> {
             String endpoint = "/api/delivery/verify-delivery";
             try {
-                URL url = new URL(getBaseUrl() + endpoint);
+                URL url = getUrl(endpoint);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("POST");
                 conn.setRequestProperty("Authorization", "Bearer " + token);
@@ -490,7 +501,7 @@ public class ApiClient {
         new Thread(() -> {
             String endpoint = "/api/user/dashboard";
             try {
-                URL url = new URL(getBaseUrl() + endpoint);
+                URL url = getUrl(endpoint);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("GET");
                 conn.setRequestProperty("Authorization", "Bearer " + token);
@@ -528,7 +539,7 @@ public class ApiClient {
         new Thread(() -> {
             String endpoint = "/api/orders/list";
             try {
-                URL url = new URL(getBaseUrl() + endpoint);
+                URL url = getUrl(endpoint);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("GET");
                 conn.setRequestProperty("Authorization", "Bearer " + token);
@@ -566,7 +577,7 @@ public class ApiClient {
         new Thread(() -> {
             String endpoint = "/api/orders/" + orderId;
             try {
-                URL url = new URL(getBaseUrl() + endpoint);
+                URL url = getUrl(endpoint);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("GET");
                 conn.setRequestProperty("Authorization", "Bearer " + token);
@@ -607,7 +618,7 @@ public class ApiClient {
         new Thread(() -> {
             String endpoint = "/api/orders/" + orderId + "/otps";
             try {
-                URL url = new URL(getBaseUrl() + endpoint);
+                URL url = getUrl(endpoint);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("GET");
                 conn.setRequestProperty("Authorization", "Bearer " + token);
@@ -639,7 +650,7 @@ public class ApiClient {
         new Thread(() -> {
             String endpoint = "/api/partner/available";
             try {
-                URL url = new URL(getBaseUrl() + endpoint);
+                URL url = getUrl(endpoint);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("GET");
                 conn.setRequestProperty("Authorization", "Bearer " + token);
@@ -677,7 +688,7 @@ public class ApiClient {
         new Thread(() -> {
             String endpoint = "/api/delivery/accept";
             try {
-                URL url = new URL(getBaseUrl() + endpoint);
+                URL url = getUrl(endpoint);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("POST");
                 conn.setRequestProperty("Authorization", "Bearer " + token);
@@ -725,7 +736,7 @@ public class ApiClient {
         new Thread(() -> {
             String endpoint = "/api/partner/status";
             try {
-                URL url = new URL(getBaseUrl() + endpoint);
+                URL url = getUrl(endpoint);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("POST");
                 conn.setRequestProperty("Authorization", "Bearer " + token);
@@ -777,7 +788,7 @@ public class ApiClient {
         new Thread(() -> {
             String endpoint = "/api/orders";
             try {
-                URL url = new URL(getBaseUrl() + endpoint);
+                URL url = getUrl(endpoint);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("POST");
                 conn.setRequestProperty("Authorization", "Bearer " + token);
@@ -843,7 +854,7 @@ public class ApiClient {
         new Thread(() -> {
             String endpoint = "/api/orders/" + orderId + "/pay";
             try {
-                URL url = new URL(getBaseUrl() + endpoint);
+                URL url = getUrl(endpoint);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("POST");
                 conn.setRequestProperty("Authorization", "Bearer " + token);
@@ -895,7 +906,7 @@ public class ApiClient {
         new Thread(() -> {
             String endpoint = "/api/partner/earnings?period=" + (period != null ? period : "today");
             try {
-                URL url = new URL(getBaseUrl() + endpoint);
+                URL url = getUrl(endpoint);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("GET");
                 conn.setRequestProperty("Authorization", "Bearer " + token);
@@ -933,7 +944,7 @@ public class ApiClient {
         new Thread(() -> {
             String endpoint = "/api/user/profile";
             try {
-                URL url = new URL(getBaseUrl() + endpoint);
+                URL url = getUrl(endpoint);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("GET");
                 conn.setRequestProperty("Authorization", "Bearer " + token);
@@ -971,7 +982,7 @@ public class ApiClient {
         new Thread(() -> {
             String endpoint = "/api/user/profile";
             try {
-                URL url = new URL(getBaseUrl() + endpoint);
+                URL url = getUrl(endpoint);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("PUT");
                 conn.setRequestProperty("Authorization", "Bearer " + token);
