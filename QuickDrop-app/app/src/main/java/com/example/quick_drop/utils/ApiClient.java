@@ -14,8 +14,8 @@ public class ApiClient {
     private static final String TAG = "ApiClient";
     private static final String DIAG_TAG = "QuickDrop_Diag";
 
-    // Verified Deployed Render Backend URL over HTTPS
-    private static final String PRODUCTION_URL = "https://quickdrop-bhd9.onrender.com";
+    // Cloudflare Worker API Gateway Base URL
+    private static final String PRODUCTION_URL = "https://quickdrop.hritikprajapati37.workers.dev/";
 
     // Local development configuration (Set USE_LOCAL_DEV to true when testing locally without external internet/DNS)
     private static final boolean USE_LOCAL_DEV = false;
