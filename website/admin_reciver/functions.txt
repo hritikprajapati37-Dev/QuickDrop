@@ -1,0 +1,383 @@
+================================================================================
+QuickDrop Admin Operations Hub — Complete Click & Function Documentation
+File Reference: admin.html
+================================================================================
+
+--------------------------------------------------------------------------------
+PART 1: EXECUTIVE CONFIRMATION — IS EVERY CLICK PERFORMED?
+--------------------------------------------------------------------------------
+
+YES. Every clickable element, button, card, badge, toggle, link, and modal
+in the QuickDrop Admin interface is now 100% active, interactive, and connected
+to a dedicated JavaScript function.
+
+There are no placeholder or dead clicks anywhere in the interface.
+
+
+--------------------------------------------------------------------------------
+PART 2: COMPLETE CLICK-TO-FUNCTION AUDIT MATRIX
+--------------------------------------------------------------------------------
+
+The following table comprehensively maps every click in the user interface
+to its corresponding JavaScript handler, behavior, and verification status:
+
+-----------------------------------------------------------------------------------------------------------------------------
+#   | UI Element Clicked               | UI Location / Screen           | Function Executed                   | Action / Behavior Performed
+-----------------------------------------------------------------------------------------------------------------------------
+[A. Top Navigation Bar & Sidebar]
+1   | QuickDrop Brand Logo / Title     | Sidebar Top Header             | switchAdminTab('dashboard')         | Returns administrator immediately to Dashboard overview
+2   | "Dashboard" Sidebar Button       | Sidebar Navigation Menu        | switchAdminTab('dashboard', this)   | Activates Dashboard screen and updates page header
+3   | "All Orders" Sidebar Button      | Sidebar Navigation Menu        | switchAdminTab('orders', this)      | Displays Complete Orders Registry database screen
+4   | "Delivery Partners" Button       | Sidebar Navigation Menu        | switchAdminTab('partners', this)    | Displays Delivery Partners Fleet roster screen
+5   | "Senders (Consignors)" Button    | Sidebar Navigation Menu        | switchAdminTab('consignors', this)  | Displays Senders & Consignors Directory screen
+6   | "Payments" Sidebar Button        | Sidebar Navigation Menu        | switchAdminTab('payments', this)    | Displays Financial Ledger & Transactions screen
+7   | "Create Delivery" (Top Bar)      | Topbar Actions (Right)         | openCreateDeliveryModal()           | Opens Create Delivery modal dialog with consignor list
+8   | Notification Bell Icon           | Topbar Actions (Right)         | openNotificationsModal()            | Opens Live Dispatch Alerts modal with real-time events
+9   | Reset Demo Data Icon (restart)   | Topbar Actions (Right)         | resetDefaultData()                  | Confirms and restores initial sample state in localStorage
+10  | Admin Profile Pill ("Admin Desk")| Topbar Actions (Right)         | openAdminProfileModal()             | Opens Admin session and role credentials modal
+
+[B. Dashboard Tab (Fleet Operations Command)]
+11  | Metric Card 1: Today's Deliveries| Dashboard Top Cards            | quickFilterOrders('ALL')            | Navigates to Orders tab displaying all deliveries
+12  | Metric Card 2: Completed Orders  | Dashboard Top Cards            | quickFilterOrders('Delivered')      | Navigates to Orders tab filtered by "Delivered" status
+13  | Metric Card 3: Pending Orders    | Dashboard Top Cards            | quickFilterOrders('Pending')        | Navigates to Orders tab filtered by "Pending" status
+14  | Metric Card 4: Total Earnings    | Dashboard Top Cards            | switchAdminTab('payments')          | Navigates to Payments financial ledger screen
+15  | "View All Orders →" Link Button  | Live Dispatches Panel Header   | switchAdminTab('orders')            | Switches from dashboard to full orders registry
+16  | "Roster →" Link Button           | Delivery Partners Panel Header | switchAdminTab('partners')          | Switches from dashboard to partners fleet roster
+17  | Order Code Badge (#QD-XXXX)      | Live Dispatches Table Rows     | viewOrderDetails(orderId)           | Opens comprehensive Order Details modal with specs & map
+18  | Sender / Consignor Name          | Live Dispatches Table Rows     | viewConsignorOrders(consignorId)    | Filters Orders registry for that consignor's packages
+19  | Delivery OTP Badge (e.g., 4829)  | Live Dispatches Table Rows     | copyToClipboard(otp, 'OTP')         | Copies OTP to system clipboard and shows toast alert
+20  | "Details" Table Button           | Live Dispatches Actions Column | viewOrderDetails(orderId)           | Opens order specifications modal for that row
+21  | "Status →" Advance Button        | Live Dispatches Actions Column | advanceOrderStatus(orderId)         | Progresses order lifecycle: Pending->Assigned->PickedUp->Delivered
+22  | Partner Mini Card Left Side      | Dashboard Partners Panel       | viewPartnerOrders(partnerId)        | Filters Orders registry for parcels assigned to this courier
+23  | Partner iOS Toggle Switch        | Dashboard Partners Panel       | togglePartnerStatus(partnerId)      | Toggles courier status between Online and Offline
+
+[C. All Orders Tab (Complete Orders Registry)]
+24  | "Export CSV" Button              | Orders Registry Panel Header   | exportOrdersCSV()                   | Compiles all order records and triggers CSV download
+25  | "Create Delivery" Button         | Orders Registry Panel Header   | openCreateDeliveryModal()           | Opens Create Delivery modal dispatch form
+26  | Order Code Badge (#QD-XXXX)      | Orders Table Rows              | viewOrderDetails(orderId)           | Opens Order Details modal with breakdown & PIN
+27  | Consignor Name                   | Orders Table Rows              | viewConsignorOrders(consignorId)    | Filters Orders registry for that consignor's packages
+28  | Courier Partner Name             | Orders Table Rows              | viewPartnerOrders(partnerId)        | Filters Orders registry for orders handled by this courier
+29  | Delivery OTP Badge (e.g., 4829)  | Orders Table Rows              | copyToClipboard(otp, 'OTP')         | Copies OTP to system clipboard and displays toast confirmation
+30  | "Details" Table Button           | Orders Actions Column          | viewOrderDetails(orderId)           | Opens modal with pricing breakdown and addresses
+31  | "Next Status →" Table Button     | Orders Actions Column          | advanceOrderStatus(orderId)         | Advances lifecycle status and updates DOM in real time
+32  | "Track ↗" Link Button            | Orders Actions Column          | Direct Link to receiver.html        | Opens recipient tracking and delivery proof page
+33  | "Delete" Table Button (danger)   | Orders Actions Column          | deleteOrder(orderId)                | Confirms with admin and deletes order from database
+
+[D. Delivery Partners Tab (Couriers Fleet)]
+34  | "Register Partner" Button        | Partners Panel Header          | openNewPartnerPrompt()              | Prompts name, mobile, vehicle, registration to register rider
+35  | Courier Name Click               | Partners Table Rows            | viewPartnerOrders(partnerId)        | Filters orders registry for deliveries by this courier
+36  | "Toggle Status" Action Link      | Partners Table Rows            | togglePartnerStatus(partnerId)      | Flips courier between Online and Offline status
+37  | "Orders" Action Link             | Partners Table Rows            | viewPartnerOrders(partnerId)        | Navigates to Orders tab filtered for this courier
+38  | "Remove" Action Link (danger)    | Partners Table Rows            | deletePartner(partnerId)            | Confirms and deregisters courier from fleet
+
+[E. Senders & Consignors Tab]
+39  | "Register Consignor" Button      | Consignors Panel Header        | openNewConsignorPrompt()            | Prompts name, email, phone, address to add sender
+40  | Consignor Name Click             | Consignors Table Rows          | viewConsignorOrders(consignorId)    | Filters orders registry for dispatches by this consignor
+41  | "View Orders" Action Link        | Consignors Table Rows          | viewConsignorOrders(consignorId)    | Navigates to Orders tab showing this consignor's packages
+42  | "Delete" Action Link (danger)    | Consignors Table Rows          | deleteConsignor(consignorId)        | Confirms and removes consignor from the directory
+
+[F. Payments Tab (Financial Ledger)]
+43  | "Export Ledger" Button           | Payments Panel Header          | exportPaymentsCSV()                 | Generates and downloads financial transactions CSV
+44  | Transaction ID Code Click        | Payments Table Rows            | copyToClipboard(txnId, 'Txn ID')    | Copies transaction ID to clipboard with toast confirmation
+45  | Order Code Click                 | Payments Table Rows            | viewOrderDetails(orderId)           | Opens full order details modal for that transaction
+46  | "Paid Online ✓" Status Pill      | Payments Table Rows            | showToast(...)                      | Shows transaction gateway settlement confirmation
+
+[G. Create Delivery Modal Dialog]
+47  | Modal Close Button (✕)           | Modal Header                   | closeModal('createDeliveryModal')   | Closes Create Delivery modal dialog
+48  | Consignor Dropdown Selection     | Modal Body                     | autoFillPickup()                    | Populates pickup address automatically on selection
+49  | Distance (km) Number Input       | Modal Body                     | calculateModalFare()                | Recalculates fare (Base ₹100 + ₹12/km) dynamically
+50  | "Cancel" Button                  | Modal Footer                   | closeModal('createDeliveryModal')   | Discards unsaved delivery details and closes modal
+51  | "Continue & Dispatch →" Button   | Modal Footer                   | handleCreateDelivery(event)         | Validates form, creates order with OTP, saves, and dispatches
+
+[H. Order Details Modal Dialog]
+52  | Modal Close Button (✕)           | Order Modal Header             | closeModal('orderDetailsModal')     | Closes Order Details modal dialog
+53  | Handover OTP Copy Badge          | Order Modal Header             | copyToClipboard(otp, 'OTP')         | Copies PIN to clipboard with toast confirmation
+54  | "Open Tracking Page" Button      | Order Modal Footer             | Direct Link to receiver.html        | Opens recipient tracking and delivery proof page
+55  | "Close" Button                   | Order Modal Footer             | closeModal('orderDetailsModal')     | Closes Order Details modal dialog
+
+[I. Admin Profile Modal Dialog]
+56  | Modal Close Button (✕)           | Admin Modal Header             | closeModal('adminProfileModal')     | Closes Admin Profile modal dialog
+57  | "Refresh Session" Button         | Admin Modal Footer             | showToast(...) & closeModal()       | Confirms active encrypted SuperAdmin session
+58  | "Done" Button                    | Admin Modal Footer             | closeModal('adminProfileModal')     | Closes Admin Profile modal dialog
+
+[J. Live Dispatch Alerts (Notifications) Modal]
+59  | Modal Close Button (✕)           | Notifications Modal Header     | closeModal('notificationsModal')    | Closes notifications modal dialog
+60  | "Clear All Alerts" Link (danger) | Notifications Modal Footer     | clearNotifications()                | Clears notification list, hides red badge, shows toast
+61  | "Dismiss" Button                 | Notifications Modal Footer     | closeModal('notificationsModal')    | Closes notifications modal dialog
+
+[K. Global Backdrop Click]
+62  | Backdrop Outside Click           | Entire Screen Overlay          | e.target.classList.remove('show')   | Closes any active modal when clicking outside content
+-----------------------------------------------------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+PART 3: COMPLETE FUNCTION DIRECTORY (ALL 35 JAVASCRIPT FUNCTIONS)
+--------------------------------------------------------------------------------
+
+[A. State Persistence & Data Utilities]
+
+1. saveState()
+   - Parameters: None.
+   - Return Value: void.
+   - Purpose: Serializes the global `users` and `orders` arrays into JSON format and stores
+     them in browser `localStorage` under keys 'qd_users' and 'qd_orders'.
+
+2. getUser(id)
+   - Parameters:
+     * id (String): Unique user identifier (e.g., "usr_c1", "usr_d1").
+   - Return Value: Object (user record with full_name, email, mobile_number, address, etc.).
+   - Purpose: Looks up any registered user by ID with an automatic safe fallback object.
+
+3. resetDefaultData()
+   - Parameters: None.
+   - Return Value: void.
+   - Purpose: Resets the entire application state (both users and orders) back to the initial
+     demo dataset, clears modified entries in localStorage, and re-renders all metrics and views.
+
+[B. Navigation & View Controllers]
+
+4. switchAdminTab(tabName, btn)
+   - Parameters:
+     * tabName (String): Target tab identifier ('dashboard', 'orders', 'partners', 'consignors', 'payments').
+     * btn (HTMLElement, optional): Clicked button to apply the active styling class.
+   - Return Value: void.
+   - Purpose: Toggles visible screens between Operations tabs and updates topbar page title.
+
+5. closeModal(id)
+   - Parameters:
+     * id (String): DOM element ID of the target modal dialog backdrop.
+   - Return Value: void.
+   - Purpose: Dismisses an active modal overlay by removing the 'show' class.
+
+6. showToast(msg)
+   - Parameters:
+     * msg (String): Text message to display inside the notification pill.
+   - Return Value: void.
+   - Purpose: Displays an animated toast banner at the bottom right corner for 2.6 seconds.
+
+7. initAdmin()
+   - Parameters: None.
+   - Return Value: void.
+   - Purpose: Master bootstrap function called on page load and data changes. Executes all
+     metric calculations and table rendering functions in sequence.
+
+[C. Data Rendering Functions]
+
+8. renderMetrics()
+   - Parameters: None.
+   - Return Value: void.
+   - Purpose: Computes total count, completed orders, pending dispatches, and cumulative earnings,
+     updating the 4 dashboard stat cards and the sidebar orders badge.
+
+9. renderDashboardOrders()
+   - Parameters: None.
+   - Return Value: void.
+   - Purpose: Filters and injects recent orders into `#dashOrdersTbody` matching search query and
+     status filter dropdown. Renders clickable order codes, copyable OTPs, and action buttons.
+
+10. renderMiniPartners()
+    - Parameters: None.
+    - Return Value: void.
+    - Purpose: Renders compact courier cards in the dashboard side panel with avatar, vehicle
+      information, clickable filter link, and live iOS toggle switch.
+
+11. renderOrdersFullTable()
+    - Parameters: None.
+    - Return Value: void.
+    - Purpose: Renders the complete orders registry into `#ordersFullTbody` with full sender,
+      receiver, courier, parcel, price, OTP, details, lifecycle advance, tracking, and delete buttons.
+
+12. renderPartnersTable()
+    - Parameters: None.
+    - Return Value: void.
+    - Purpose: Renders the fleet roster into `#partnersTableBody` with vehicle details, registration,
+      online status badge, toggle status button, orders filter, and remove partner link.
+
+13. renderConsignorsTable()
+    - Parameters: None.
+    - Return Value: void.
+    - Purpose: Renders the consignors directory into `#consignorsTableBody` with email, phone,
+      pickup address, search filtering, view orders button, and delete consignor link.
+
+14. renderPaymentsTable()
+    - Parameters: None.
+    - Return Value: void.
+    - Purpose: Renders the financial transactions ledger into `#paymentsTableBody` with copyable
+      transaction IDs, clickable order IDs, fee breakdown, total amount, and search filtering.
+
+[D. Order Management & Dispatch Lifecycle]
+
+15. openCreateDeliveryModal()
+    - Parameters: None.
+    - Return Value: void.
+    - Purpose: Populates the sender dropdown with registered consignors and displays the Create
+      Delivery modal dispatch sheet.
+
+16. autoFillPickup()
+    - Parameters: None.
+    - Return Value: void.
+    - Purpose: Automatically populates the pickup address input field in the modal when a consignor
+      is selected from the dropdown.
+
+17. calculateModalFare()
+    - Parameters: None.
+    - Return Value: void.
+    - Purpose: Calculates estimated delivery fare based on distance (₹100 base + ₹12/km) and
+      updates the modal fare display in real time.
+
+18. handleCreateDelivery(e)
+    - Parameters:
+      * e (Event): Form submission event.
+    - Return Value: void.
+    - Purpose: Validates input, constructs new order object with unique order ID (#QD-XXXX), OTP,
+      item specs, and payment transaction, adds it to `orders`, saves state, and re-renders UI.
+
+19. advanceOrderStatus(orderId)
+    - Parameters:
+      * orderId (String): Unique order code (e.g., "#QD-9284").
+    - Return Value: void.
+    - Purpose: Advances order lifecycle: Pending -> Assigned -> Picked_Up -> Delivered.
+      Updates localStorage, refreshes views, and displays confirmation toast.
+
+20. deleteOrder(orderId)
+    - Parameters:
+      * orderId (String): Unique order code.
+    - Return Value: void.
+    - Purpose: Prompts admin confirmation, removes order from system, updates state and tables.
+
+21. exportOrdersCSV()
+    - Parameters: None.
+    - Return Value: void.
+    - Purpose: Generates and triggers automatic download of all order records formatted as CSV.
+
+22. viewOrderDetails(orderId)
+    - Parameters:
+      * orderId (String): Unique order code.
+    - Return Value: void.
+    - Purpose: Fetches order record and opens the comprehensive Order Details modal dialog
+      displaying complete sender, receiver, courier, item, pricing, OTP, and tracking links.
+
+23. quickFilterOrders(status)
+    - Parameters:
+      * status (String): Target filter status ('ALL', 'Delivered', 'Pending').
+    - Return Value: void.
+    - Purpose: Switches to Orders registry and filters table to specified milestone status.
+      Triggered by clicking any of the 4 Dashboard metric cards.
+
+[E. Courier Fleet & Consignor Management]
+
+24. togglePartnerStatus(partnerId)
+    - Parameters:
+      * partnerId (String): Courier partner user ID (e.g., "usr_d1").
+    - Return Value: void.
+    - Purpose: Toggles partner availability between "Online" and "Offline", saves state, and
+      updates the UI with toast notification.
+
+25. openNewPartnerPrompt()
+    - Parameters: None.
+    - Return Value: void.
+    - Purpose: Prompts admin for new courier name, 10-digit mobile number, vehicle model, and
+      registration number, registers partner into `users`, and refreshes the roster.
+
+26. deletePartner(partnerId)
+    - Parameters:
+      * partnerId (String): Courier partner user ID.
+    - Return Value: void.
+    - Purpose: Prompts admin confirmation and removes courier partner from fleet.
+
+27. viewPartnerOrders(partnerId)
+    - Parameters:
+      * partnerId (String): Courier partner user ID.
+    - Return Value: void.
+    - Purpose: Switches to Orders registry and filters dispatches assigned to that courier.
+
+28. openNewConsignorPrompt()
+    - Parameters: None.
+    - Return Value: void.
+    - Purpose: Prompts admin for new consignor name, email, 10-digit mobile number, and pickup
+      address, validates formatting, registers consignor, and updates directory.
+
+29. deleteConsignor(consignorId)
+    - Parameters:
+      * consignorId (String): Consignor user ID (e.g., "usr_c1").
+    - Return Value: void.
+    - Purpose: Prompts admin confirmation and removes consignor from registered directory.
+
+30. viewConsignorOrders(consignorId)
+    - Parameters:
+      * consignorId (String): Consignor user ID.
+    - Return Value: void.
+    - Purpose: Switches to Orders registry and filters dispatches placed by that consignor.
+
+[F. Financial & System Maintenance]
+
+31. exportPaymentsCSV()
+    - Parameters: None.
+    - Return Value: void.
+    - Purpose: Generates and downloads financial transactions ledger as a CSV file.
+
+32. copyToClipboard(text, label)
+    - Parameters:
+      * text (String): Text content to copy.
+      * label (String, optional): Descriptive label (e.g., "Delivery OTP", "Transaction ID").
+    - Return Value: void.
+    - Purpose: Copies text to the system clipboard and triggers toast feedback.
+
+33. openAdminProfileModal()
+    - Parameters: None.
+    - Return Value: void.
+    - Purpose: Displays SuperAdmin credentials, session token, and active operations hub modal.
+
+34. openNotificationsModal()
+    - Parameters: None.
+    - Return Value: void.
+    - Purpose: Displays Live Dispatch Alerts notification sheet with recent operations events.
+
+35. clearNotifications()
+    - Parameters: None.
+    - Return Value: void.
+    - Purpose: Clears all alert items, removes red alert count badge, and shows toast feedback.
+
+
+--------------------------------------------------------------------------------
+PART 4: MASTER QUICK-REFERENCE FUNCTION MATRIX
+--------------------------------------------------------------------------------
+
+| #  | Function Name            | Parameters            | Scope / Category        | Click Trigger Element               |
+|----|--------------------------|-----------------------|-------------------------|-------------------------------------|
+| 1  | saveState                | ()                    | State & Storage         | Internal helper on state change     |
+| 2  | getUser                  | (id)                  | Data Lookup             | Internal lookup helper              |
+| 3  | resetDefaultData         | ()                    | System Maintenance      | Topbar "Reset Demo Data" button     |
+| 4  | switchAdminTab           | (tabName, btn)        | UI Navigation           | Sidebar tabs & Brand logo           |
+| 5  | closeModal               | (id)                  | Modal Controller        | Modal close (✕), Cancel, Dismiss    |
+| 6  | showToast                | (msg)                 | Feedback / Banner       | Internal toast notification system  |
+| 7  | initAdmin                | ()                    | Bootstrap / Lifecycle   | DOMContentLoaded & data mutations   |
+| 8  | renderMetrics            | ()                    | Dashboard Cards         | Internal renderer                   |
+| 9  | renderDashboardOrders    | ()                    | Table Rendering         | Search input & Status dropdown      |
+| 10 | renderMiniPartners       | ()                    | Fleet Side List         | Internal renderer                   |
+| 11 | renderOrdersFullTable    | ()                    | Table Rendering         | Search input & Status dropdown      |
+| 12 | renderPartnersTable      | ()                    | Table Rendering         | Internal renderer                   |
+| 13 | renderConsignorsTable    | ()                    | Table Rendering         | Consignor search input              |
+| 14 | renderPaymentsTable      | ()                    | Table Rendering         | Payment search input                |
+| 15 | openCreateDeliveryModal  | ()                    | Modal & Form            | "Create Delivery" buttons (Top/Tab) |
+| 16 | autoFillPickup           | ()                    | Modal Helper            | Consignor select onchange           |
+| 17 | calculateModalFare       | ()                    | Fare Calculation        | Distance input oninput              |
+| 18 | handleCreateDelivery     | (e)                   | Order Creation          | "Continue & Dispatch →" form submit |
+| 19 | advanceOrderStatus       | (orderId)             | Order Lifecycle         | "Status →" & "Next Status →" buttons|
+| 20 | deleteOrder              | (orderId)             | Administrative Action   | "Delete" button in Orders table     |
+| 21 | exportOrdersCSV          | ()                    | Data Export             | "Export CSV" button in Orders header|
+| 22 | viewOrderDetails         | (orderId)             | Detailed Inspection     | Order code badges, Details buttons  |
+| 23 | quickFilterOrders        | (status)              | Quick Dashboard Filter  | 4 Dashboard Metric Stat Cards       |
+| 24 | togglePartnerStatus      | (partnerId)           | Fleet Management        | iOS Toggle switch & "Toggle Status" |
+| 25 | openNewPartnerPrompt     | ()                    | Partner Registration    | "Register Partner" button           |
+| 26 | deletePartner            | (partnerId)           | Fleet Management        | "Remove" link in Partners table     |
+| 27 | viewPartnerOrders        | (partnerId)           | Navigation & Filter     | Partner cards, names, & Orders link |
+| 28 | openNewConsignorPrompt   | ()                    | Consignor Registration  | "Register Consignor" button         |
+| 29 | deleteConsignor          | (consignorId)         | Directory Management    | "Delete" link in Consignors table   |
+| 30 | viewConsignorOrders      | (consignorId)         | Navigation & Filter     | Consignor names & View Orders link  |
+| 31 | exportPaymentsCSV        | ()                    | Data Export             | "Export Ledger" in Payments header  |
+| 32 | copyToClipboard          | (text, label)         | Clipboard Utility       | OTP badges & Transaction ID codes   |
+| 33 | openAdminProfileModal    | ()                    | Admin Session Modal     | "Admin Desk" profile pill in topbar |
+| 34 | openNotificationsModal   | ()                    | Alert Center Modal      | Notification bell icon in topbar    |
+| 35 | clearNotifications       | ()                    | Alert Maintenance       | "Clear All Alerts" in modal footer  |
+================================================================================

@@ -1,0 +1,6 @@
+.env
+backend/.env
+backend/bin/
+backend/obj/
+backend/__pycache__/
+backend/.venv/
