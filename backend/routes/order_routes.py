@@ -4,6 +4,7 @@ import math
 import hmac
 import hashlib
 from datetime import datetime, timedelta
+from pathlib import Path
 from flask import Blueprint, jsonify, request, send_from_directory, current_app
 from bson import ObjectId
 from backend.services.db_service import get_db
@@ -608,4 +609,4 @@ def track_order(tracking_token):
 
 @order_bp.route("/track/<tracking_token>", endpoint="serve_tracking_page")
 def serve_tracking_page(tracking_token):
-    return send_from_directory('..', 'tracking.html')
+    return send_from_directory(Path(__file__).resolve().parents[2], 'tracking.html')

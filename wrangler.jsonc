@@ -1,37 +1,12 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "quickdrop-edge-gateway",
-  "main": "container-worker.js",
+  "main": "worker.js",
   "compatibility_date": "2026-12-09",
   "assets": {
     "directory": "./website/admin_reciver",
     "binding": "ASSETS",
     "html_handling": "none",
     "run_worker_first": true
-  },
-  "containers": [
-    {
-      "class_name": "QuickDropBackend",
-      "scheduling_policy": "durable_object",
-      "images": {
-        "base": {
-          "dockerfile": "./Dockerfile"
-        }
-      }
-    }
-  ],
-  "durable_objects": {
-    "bindings": [
-      {
-        "class_name": "QuickDropBackend",
-        "name": "QUICKDROP_BACKEND"
-      }
-    ]
-  },
-  "exports": {
-    "QuickDropBackend": {
-      "type": "durable-object",
-      "storage": "sqlite"
-    }
   }
 }

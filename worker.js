@@ -1,29 +1,55 @@
 /**
- * QuickDrop website static-asset Worker.
+ * QuickDrop's free Cloudflare edge gateway.
  *
- * API routes deliberately are not proxied to an external host. The previous
- * gateway required BACKEND_ORIGIN and made the whole site return a 503 when no
- * Render/Flask host had been configured. A Cloudflare-only API migration must
- * be deployed before /api routes can return live data.
+ * Static website assets stay on Cloudflare. API and tracking requests are
+ * forwarded to the HTTPS Flask service configured by the BACKEND_ORIGIN secret.
+ * The Worker never receives the MongoDB URI or JWT signing secret.
  */
-const API_MIGRATION_RESPONSE = {
-  error: "QuickDrop API migration is not deployed.",
-  detail: "This Worker serves the website without an external backend. Live API requests require the Cloudflare MongoDB/Workers migration described in WEBSITE_CLOUDFLARE_DEPLOYMENT_REPORT.md.",
-};
+
+function backendUnavailable(message) {
+  return Response.json({ error: message }, {
+    status: 503,
+    headers: { "cache-control": "no-store" },
+  });
+}
+
+function isBackendPath(pathname) {
+  return pathname === "/api" ||
+    pathname.startsWith("/api/") ||
+    pathname === "/health" ||
+    pathname === "/test-db" ||
+    pathname === "/track" ||
+    pathname.startsWith("/track/");
+}
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    if (url.pathname === "/") {
-      return Response.redirect(new URL("/admin.html", url), 302);
+    if (isBackendPath(url.pathname)) {
+      if (!env.BACKEND_ORIGIN) {
+        return backendUnavailable("QuickDrop backend is not configured.");
+      }
+
+      let origin;
+      try {
+        origin = new URL(env.BACKEND_ORIGIN);
+      } catch {
+        return backendUnavailable("QuickDrop backend configuration is invalid.");
+      }
+      if (origin.protocol !== "https:") {
+        return backendUnavailable("QuickDrop backend must use HTTPS.");
+      }
+
+      const upstreamUrl = new URL(url.pathname + url.search, origin);
+      const headers = new Headers(request.headers);
+      headers.set("X-Forwarded-Host", url.host);
+      headers.set("X-Forwarded-Proto", url.protocol.replace(":", ""));
+      return fetch(upstreamUrl, new Request(request, { headers }));
     }
 
-    if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
-      return Response.json(API_MIGRATION_RESPONSE, {
-        status: 503,
-        headers: { "cache-control": "no-store" },
-      });
+    if (url.pathname === "/") {
+      return Response.redirect(new URL("/admin.html", url), 302);
     }
 
     // Static Assets preserves content types and supports direct URL refreshes.
