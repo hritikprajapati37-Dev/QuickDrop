@@ -129,6 +129,9 @@ claimed from the present sources.
 | Inspected Worker, Wrangler, both Flask entry points, all route modules, database services, admin/receiver JavaScript | Completed |
 | Production `GET /admin.html` before deployment | HTTP 503 on 2026-12-09; confirms the missing-binding root cause |
 | `npx wrangler deploy --dry-run` after static-assets change | Passed; Wrangler read 9 asset files and exposed `env.ASSETS` |
+| Local `GET /admin.html` and `GET /receiver.html` with `wrangler dev --local` | Both HTTP 200 `text/html; charset=utf-8`; direct `.html` paths are preserved (`html_handling: none`) |
+| Local `GET /` with `wrangler dev --local` | HTTP 302 to `/admin.html` |
+| Local `GET /api/health` with `wrangler dev --local` | Explicit HTTP 503 JSON migration response; no external fallback was called |
 | Production deployment/history inspection | Blocked: Wrangler reports `CLOUDFLARE_API_TOKEN` is required in this non-interactive environment |
 | Production `/admin.html`, `/receiver.html` after change | Not run; no deployment occurred |
 | Live MongoDB/login/admin dashboard/receiver APIs | Not run; no live Cloudflare API implementation or authorised database credentials |
