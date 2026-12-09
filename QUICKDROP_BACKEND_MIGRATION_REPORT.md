@@ -155,7 +155,8 @@ Prerequisites:
 1. Workers Paid plan with Containers enabled.
 2. Docker Desktop/compatible Docker CLI running locally, or an approved CI
    environment that can build `linux/amd64` images.
-3. A Cloudflare API token authorized to deploy this Worker and Container.
+3. A Cloudflare API token with **Workers Editor** and **Containers Edit**
+   (`Workers Containers Write`) authorized to deploy this Worker and Container.
 4. Worker secrets `MONGO_URI` and `JWT_SECRET_KEY`.
 5. A MongoDB Atlas data-plane network path that permits the Container's actual
    outbound address. Do not change existing Atlas entries as part of this work.

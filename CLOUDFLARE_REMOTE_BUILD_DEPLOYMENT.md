@@ -35,10 +35,11 @@ image on the local machine. Do not run it on this computer.
    - optionally `MONGO_DB_NAME`
 4. In GitHub, create an environment named `production` and require approval if
    production pushes should be reviewed.
-5. Add `CLOUDFLARE_API_TOKEN` to that GitHub environment. Give it only the
-   permissions required to deploy this Worker/Container and modify its Durable
-   Object/Container configuration. Do not add database or JWT secrets to
-   GitHub.
+5. Add `CLOUDFLARE_API_TOKEN` to that GitHub environment. The token needs both
+   **Workers Editor** (for the existing Worker) and **Containers Edit** (also
+   shown as `Workers Containers Write` in API documentation). Containers Edit
+   is required because `wrangler deploy` calls the account Containers API after
+   Docker builds the image. Do not add database or JWT secrets to GitHub.
 6. Confirm the Cloudflare Worker name in the dashboard matches
    `wrangler.jsonc` before enabling automatic deployment.
 
