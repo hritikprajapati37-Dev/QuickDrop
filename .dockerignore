@@ -1,0 +1,17 @@
+.git
+.gradle
+.gradle-cache
+.gradle-qa
+.idea
+.wrangler
+.env
+**/.env
+.dev.vars
+node_modules
+app
+QuickDrop-app
+website
+build
+testing-artifacts
+*.pyc
+__pycache__

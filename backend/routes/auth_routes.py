@@ -6,6 +6,44 @@ from backend.middleware.security import hash_secret, verify_secret, generate_tok
 
 auth_bp = Blueprint("auth_bp", __name__)
 
+
+def _profile_for_email(db, email):
+    """Return the canonical user document for an account email without exposing credentials."""
+    user = db["users"].find_one({"email": email})
+    if user:
+        return user
+
+    for collection_name in ("consignors", "delivery_boy_schemas", "admins"):
+        profile = db[collection_name].find_one({"email": email})
+        if not profile:
+            continue
+        user_id = profile.get("user_id")
+        if user_id:
+            try:
+                from bson import ObjectId
+                user = db["users"].find_one({"_id": ObjectId(str(user_id))})
+            except Exception:
+                user = None
+            if user:
+                return user
+        if profile.get("phone"):
+            user = db["users"].find_one({"phone": str(profile["phone"])})
+            if user:
+                return user
+    return None
+
+
+def _login_response(user, name="User", email=""):
+    role = str(user.get("role", "SENDER")).upper()
+    token = generate_token(str(user["_id"]), role, str(user.get("phone", "")))
+    return jsonify({
+        "message": "Login successful",
+        "token": token,
+        "role": role,
+        "name": name,
+        "email": email,
+    }), 200
+
 @auth_bp.route("/api/auth/signup", methods=["POST"], endpoint="signup")
 def signup():
     db = get_db()
@@ -117,15 +155,32 @@ def login():
             name = profile.get("name", "Partner")
             email = profile.get("email", "")
 
-    token = generate_token(user_id, role, phone)
+    return _login_response(user, name, email)
 
-    return jsonify({
-        "message": "Login successful",
-        "token": token,
-        "role": role,
-        "name": name,
-        "email": email
-    }), 200
+
+@auth_bp.route("/api/login", methods=["POST"], endpoint="admin_login")
+def admin_login():
+    """Website admin login. Android continues to use /api/auth/login by phone."""
+    db = get_db()
+    if db is None:
+        return jsonify({"error": "Database not connected"}), 500
+
+    data = request.get_json(force=True, silent=True) or {}
+    email = str(data.get("email", "")).strip().lower()
+    password = str(data.get("password", ""))
+    if not email or not password:
+        return jsonify({"error": "Invalid credentials"}), 401
+
+    user = _profile_for_email(db, email)
+    # Existing application accounts store bcrypt in password; password_hash is
+    # accepted only for a previously migrated account. Plaintext is rejected.
+    stored_hash = (user or {}).get("password") or (user or {}).get("password_hash")
+    if not user or not stored_hash or not verify_secret(password, stored_hash):
+        return jsonify({"error": "Invalid credentials"}), 401
+    if str(user.get("role", "")).upper() != "ADMIN":
+        return jsonify({"error": "Admin access required"}), 403
+
+    return _login_response(user, user.get("name", "Admin"), email)
 
 @auth_bp.route("/api/user/profile", methods=["GET"], endpoint="get_user_profile")
 @token_required

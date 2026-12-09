@@ -1,0 +1,50 @@
+name: Deploy QuickDrop Cloudflare Container
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "Dockerfile"
+      - ".dockerignore"
+      - "container-worker.js"
+      - "wrangler.jsonc"
+      - "package.json"
+      - "package-lock.json"
+      - "backend/**"
+      - "website/admin_reciver/**"
+      - "tracking.html"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quickdrop-production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Worker dependencies
+        run: npm ci
+
+      # GitHub-hosted Ubuntu runners provide Docker. This confirms the remote
+      # builder is available; no Docker installation is needed on a developer PC.
+      - name: Verify remote Docker builder
+        run: docker version
+
+      - name: Deploy Worker and Container image
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

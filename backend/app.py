@@ -1,5 +1,6 @@
 import os
 import hashlib
+import time
 from datetime import datetime
 from flask import Flask, jsonify, request
 from flask_cors import CORS
@@ -9,6 +10,7 @@ from backend.routes.auth_routes import auth_bp
 from backend.routes.order_routes import order_bp
 from backend.routes.delivery_routes import delivery_bp
 from backend.routes.admin_routes import admin_bp
+from backend.middleware.security import token_required
 
 app = Flask(__name__, static_folder='../', static_url_path='')
 
@@ -87,32 +89,57 @@ def index():
 @app.route("/health")
 @app.route("/api/health")
 def health_check():
-    return jsonify({
-        "status": "healthy",
-        "service": "quickdrop-backend",
-        "timestamp": datetime.utcnow().isoformat()
-    }), 200
+    """Public liveness/readiness check without leaking database details."""
+    started = time.perf_counter()
+    try:
+        from backend.services import db_service
+        database = db_service.get_db()
+        if database is None or db_service.mongo_client is None:
+            raise RuntimeError("Database client is unavailable")
+        db_service.mongo_client.admin.command("ping")
+        return jsonify({
+            "status": "healthy",
+            "service": "quickdrop-backend",
+            "database": "connected",
+            "latency_ms": round((time.perf_counter() - started) * 1000, 1),
+            "timestamp": datetime.utcnow().isoformat()
+        }), 200
+    except Exception:
+        return jsonify({
+            "status": "unhealthy",
+            "service": "quickdrop-backend",
+            "database": "unavailable",
+            "timestamp": datetime.utcnow().isoformat()
+        }), 503
 
+@app.route("/api/internal/db-health")
 @app.route("/test-db")
 def test_db():
-    from backend.services.db_service import mongo_client
-    database = get_db()
+    """Admin-protected database readiness probe for deployment diagnostics."""
+    return _protected_db_health()
+
+@token_required("ADMIN")
+def _protected_db_health():
+    from backend.services import db_service
+    started = time.perf_counter()
+    database = db_service.get_db()
     if database is None:
         return jsonify({
             "success": False,
             "message": "Database not connected."
         }), 500
     try:
-        if mongo_client is not None:
-            mongo_client.admin.command('ping')
+        if db_service.mongo_client is not None:
+            db_service.mongo_client.admin.command('ping')
         return jsonify({
             "success": True,
-            "message": "Successfully connected to MongoDB Atlas (quick_dropDB)."
+            "database": "connected",
+            "latency_ms": round((time.perf_counter() - started) * 1000, 1)
         }), 200
-    except Exception as e:
+    except Exception:
         return jsonify({
             "success": False,
-            "message": "Database connection failed"
+            "database": "unavailable"
         }), 500
 
 if __name__ == "__main__":
