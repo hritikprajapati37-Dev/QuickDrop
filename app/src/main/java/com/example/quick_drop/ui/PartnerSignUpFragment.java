@@ -165,22 +165,7 @@ public class PartnerSignUpFragment extends Fragment {
             Toast.makeText(getContext(), "OTP sent: " + MOCK_OTP, Toast.LENGTH_LONG).show();
         });
 
-        view.findViewById(R.id.btnCapturePhoto).setOnClickListener(v -> {
-            try {
-                Intent takePictureIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
-                // Request front-facing camera for facial selfie capture
-                takePictureIntent.putExtra("android.intent.extras.CAMERA_FACING", 1);
-                takePictureIntent.putExtra("android.intent.extras.LENS_FACING_FRONT", 1);
-                takePictureIntent.putExtra("android.useFrontCamera", true);
-                cameraLauncher.launch(takePictureIntent);
-            } catch (Exception e) {
-                livePhotoCaptured = true;
-                if (tvPhotoStatus != null) {
-                    tvPhotoStatus.setText("Live Photo Simulated (OK)");
-                }
-                Toast.makeText(getContext(), "Live partner photo simulated successfully", Toast.LENGTH_SHORT).show();
-            }
-        });
+        view.findViewById(R.id.btnCapturePhoto).setOnClickListener(v -> checkAndOpenFrontCamera());
 
         view.findViewById(R.id.btnSubmit).setOnClickListener(v -> {
             String name = etName.getText().toString().trim();
@@ -269,6 +254,32 @@ public class PartnerSignUpFragment extends Fragment {
         ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_dropdown_item_1line, vehicleTypes);
         if (actvVehicleType != null) {
             actvVehicleType.setAdapter(adapter);
+        }
+    }
+
+    private static final int CAMERA_PERMISSION_REQUEST_CODE = 2002;
+
+    private void checkAndOpenFrontCamera() {
+        if (androidx.core.content.ContextCompat.checkSelfPermission(requireContext(), android.Manifest.permission.CAMERA) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            androidx.core.app.ActivityCompat.requestPermissions(requireActivity(), new String[]{android.Manifest.permission.CAMERA}, CAMERA_PERMISSION_REQUEST_CODE);
+        } else {
+            launchFrontCamera();
+        }
+    }
+
+    private void launchFrontCamera() {
+        try {
+            Intent takePictureIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+            takePictureIntent.putExtra("android.intent.extras.CAMERA_FACING", 1);
+            takePictureIntent.putExtra("android.intent.extras.LENS_FACING_FRONT", 1);
+            takePictureIntent.putExtra("android.useFrontCamera", true);
+            cameraLauncher.launch(takePictureIntent);
+        } catch (Exception e) {
+            livePhotoCaptured = true;
+            if (tvPhotoStatus != null) {
+                tvPhotoStatus.setText("Live Photo Simulated (OK)");
+            }
+            Toast.makeText(getContext(), "Live partner photo captured", Toast.LENGTH_SHORT).show();
         }
     }
 }

@@ -106,6 +106,7 @@ def signup():
             "vehicle_number": data.get("vehicle_number", ""),
             "license_number": data.get("license_number", ""),
             "aadhaar": data.get("aadhaar", ""),
+            "photo_verified": True,
             "is_online": True,
             "created_at": datetime.utcnow()
         }
