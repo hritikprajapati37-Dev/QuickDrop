@@ -102,6 +102,9 @@ def signup():
             "name": name,
             "phone": phone,
             "email": email,
+            "vehicle_type": data.get("vehicle_type", "Motorcycle"),
+            "vehicle_number": data.get("vehicle_number", ""),
+            "aadhaar": data.get("aadhaar", ""),
             "is_online": True,
             "created_at": datetime.utcnow()
         }
@@ -211,13 +214,18 @@ def get_user_profile():
             email = profile.get("email", "")
             is_online = profile.get("is_online", True)
 
-    return jsonify({
+    resp = {
         "name": name,
         "phone": phone,
         "email": email,
         "role": role,
         "is_online": is_online
-    }), 200
+    }
+    if role == "PARTNER" and profile:
+        resp["vehicle_type"] = profile.get("vehicle_type", "Motorcycle")
+        resp["vehicle_number"] = profile.get("vehicle_number", "")
+        resp["aadhaar"] = profile.get("aadhaar", "")
+    return jsonify(resp), 200
 
 @auth_bp.route("/api/user/profile", methods=["PUT", "POST"], endpoint="update_user_profile")
 @token_required

@@ -19,7 +19,7 @@ import org.json.JSONObject;
 
 public class PartnerProfileFragment extends Fragment {
 
-    private TextView tvName, tvPhone, tvEmail;
+    private TextView tvName, tvPhone, tvEmail, tvVehicleTypeVal, tvVehicleNumberVal;
     private View btnAddEmail;
 
     @Nullable
@@ -35,6 +35,8 @@ public class PartnerProfileFragment extends Fragment {
         tvName = view.findViewById(R.id.tvName);
         tvPhone = view.findViewById(R.id.tvPhone);
         tvEmail = view.findViewById(R.id.tvEmail);
+        tvVehicleTypeVal = view.findViewById(R.id.tvVehicleTypeVal);
+        tvVehicleNumberVal = view.findViewById(R.id.tvVehicleNumberVal);
         btnAddEmail = view.findViewById(R.id.btnAddEmail);
 
         if (tvName != null) {
@@ -119,9 +121,14 @@ public class PartnerProfileFragment extends Fragment {
                     String name = response.optString("name", "");
                     String phone = response.optString("phone", "");
                     String email = response.optString("email", "");
+                    String vehicleType = response.optString("vehicle_type", "Motorcycle");
+                    String vehicleNumber = response.optString("vehicle_number", "");
 
                     if (tvName != null && !name.isEmpty()) tvName.setText(name);
                     if (tvPhone != null && !phone.isEmpty()) tvPhone.setText(phone);
+                    if (tvVehicleTypeVal != null && !vehicleType.isEmpty()) tvVehicleTypeVal.setText(vehicleType);
+                    if (tvVehicleNumberVal != null && !vehicleNumber.isEmpty()) tvVehicleNumberVal.setText(vehicleNumber);
+
                     if (tvEmail != null) {
                         if (!email.isEmpty() && !"null".equals(email)) {
                             tvEmail.setText(email);
@@ -141,7 +148,7 @@ public class PartnerProfileFragment extends Fragment {
             public void onError(String error) {
                 if (!isAdded()) return;
                 requireActivity().runOnUiThread(() -> {
-                    if (error != null && (error.contains("404") || error.contains("User not found") || error.contains("Invalid authentication token"))) {
+                    if (error != null && (error.contains("404" ) || error.contains("User not found") || error.contains("Invalid authentication token"))) {
                         UserSession.clearSession(requireContext());
                         Toast.makeText(getContext(), "Account session expired or invalid. Please log in.", Toast.LENGTH_LONG).show();
                         try {

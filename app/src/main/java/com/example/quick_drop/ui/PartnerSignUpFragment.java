@@ -109,6 +109,8 @@ public class PartnerSignUpFragment extends Fragment {
             String phone = etPhone.getText().toString().trim();
             String licenseNo = etLicenseNo != null ? etLicenseNo.getText().toString().trim() : "";
             String aadhaar = etAadhaar != null ? etAadhaar.getText().toString().trim() : "";
+            String vehicleType = actvVehicleType != null ? actvVehicleType.getText().toString().trim() : "Motorcycle";
+            if (vehicleType.isEmpty()) vehicleType = "Motorcycle";
 
             if (name.isEmpty()) {
                 etName.setError("Full name is required");
@@ -144,7 +146,14 @@ public class PartnerSignUpFragment extends Fragment {
                 return;
             }
 
-            ApiClient.signup(name, phone, "password123", "PARTNER", new ApiClient.ApiCallback() {
+            JSONObject extraData = new JSONObject();
+            try {
+                extraData.put("vehicle_type", vehicleType);
+                extraData.put("vehicle_number", licenseNo);
+                extraData.put("aadhaar", aadhaar);
+            } catch (Exception ignored) {}
+
+            ApiClient.signup(name, phone, "password123", "PARTNER", extraData, new ApiClient.ApiCallback() {
                 @Override
                 public void onSuccess(JSONObject response) {
                     if (isAdded()) {
