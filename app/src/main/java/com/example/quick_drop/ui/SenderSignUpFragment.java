@@ -53,12 +53,9 @@ public class SenderSignUpFragment extends Fragment {
                 etName.setError("Full name is required");
                 return;
             }
-            if (phone.isEmpty()) {
-                etPhone.setError("Phone number is required");
-                return;
-            }
-            if (phone.length() != 10) {
-                etPhone.setError("Enter a valid 10-digit mobile number");
+            if (phone.isEmpty() || !phone.matches("^[6-9][0-9]{9}$")) {
+                etPhone.setError("Enter a valid 10-digit Indian mobile number starting with 6-9");
+                Toast.makeText(getContext(), "Enter a valid 10-digit Indian mobile number starting with 6-9", Toast.LENGTH_SHORT).show();
                 return;
             }
             otpSent = true;
@@ -74,12 +71,9 @@ public class SenderSignUpFragment extends Fragment {
                 etName.setError("Full name is required");
                 return;
             }
-            if (phone.isEmpty()) {
-                etPhone.setError("Phone number is required");
-                return;
-            }
-            if (phone.length() != 10) {
-                etPhone.setError("Enter a valid 10-digit mobile number");
+            if (phone.isEmpty() || !phone.matches("^[6-9][0-9]{9}$")) {
+                etPhone.setError("Enter a valid 10-digit Indian mobile number starting with 6-9");
+                Toast.makeText(getContext(), "Enter a valid 10-digit Indian mobile number starting with 6-9", Toast.LENGTH_LONG).show();
                 return;
             }
             if (!otpSent) {

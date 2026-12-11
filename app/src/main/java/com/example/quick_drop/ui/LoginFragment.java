@@ -51,8 +51,9 @@ public class LoginFragment extends Fragment {
                 etPhone.setError("Please enter your mobile number");
                 return;
             }
-            if (phone.length() != 10) {
-                etPhone.setError("Enter a valid 10-digit mobile number");
+            if (!phone.matches("^[6-9][0-9]{9}$")) {
+                etPhone.setError("Enter a valid 10-digit Indian mobile number starting with 6-9");
+                Toast.makeText(getContext(), "Enter a valid 10-digit Indian mobile number starting with 6-9", Toast.LENGTH_SHORT).show();
                 return;
             }
             otpSent = true;
@@ -67,8 +68,9 @@ public class LoginFragment extends Fragment {
                 etPhone.setError("Please enter your mobile number");
                 return;
             }
-            if (phone.length() != 10) {
-                etPhone.setError("Enter a valid 10-digit mobile number");
+            if (!phone.matches("^[6-9][0-9]{9}$")) {
+                etPhone.setError("Enter a valid 10-digit Indian mobile number starting with 6-9");
+                Toast.makeText(getContext(), "Enter a valid 10-digit Indian mobile number starting with 6-9", Toast.LENGTH_SHORT).show();
                 return;
             }
             if (!otpSent) {
