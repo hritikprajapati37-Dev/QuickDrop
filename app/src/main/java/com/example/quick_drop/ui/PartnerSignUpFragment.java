@@ -2,7 +2,6 @@ package com.example.quick_drop.ui;
 
 import android.app.Activity;
 import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.text.InputFilter;
@@ -30,21 +29,18 @@ public class PartnerSignUpFragment extends Fragment {
 
     private boolean otpSent = false;
     private static final String MOCK_OTP = "1234";
-    private boolean licenseUploaded = false;
-    private TextView tvUploadStatus;
+    private boolean livePhotoCaptured = false;
+    private TextView tvPhotoStatus;
 
-    private final ActivityResultLauncher<Intent> imagePickerLauncher = registerForActivityResult(
+    private final ActivityResultLauncher<Intent> cameraLauncher = registerForActivityResult(
         new ActivityResultContracts.StartActivityForResult(),
         result -> {
-            if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
-                Uri uri = result.getData().getData();
-                if (uri != null) {
-                    licenseUploaded = true;
-                    if (tvUploadStatus != null) {
-                        tvUploadStatus.setText("License Photo Uploaded (OK)");
-                    }
-                    Toast.makeText(getContext(), "License Photo attached successfully", Toast.LENGTH_SHORT).show();
+            if (result.getResultCode() == Activity.RESULT_OK) {
+                livePhotoCaptured = true;
+                if (tvPhotoStatus != null) {
+                    tvPhotoStatus.setText("Live Partner Photo Captured (OK)");
                 }
+                Toast.makeText(getContext(), "Live partner photo captured successfully", Toast.LENGTH_SHORT).show();
             }
         }
     );
@@ -64,8 +60,10 @@ public class PartnerSignUpFragment extends Fragment {
 
         EditText etName = view.findViewById(R.id.etFullName);
         EditText etPhone = view.findViewById(R.id.etPhone);
+        EditText etLicenseNo = view.findViewById(R.id.etLicenseNo);
         EditText etAadhaar = view.findViewById(R.id.etAadhaar);
         EditText etOtp = view.findViewById(R.id.etOtp);
+        AutoCompleteTextView actvVehicleType = view.findViewById(R.id.actvVehicleType);
 
         if (etPhone != null) {
             etPhone.setFilters(new InputFilter[]{ new InputFilter.LengthFilter(10) });
@@ -73,21 +71,17 @@ public class PartnerSignUpFragment extends Fragment {
 
         LinearLayout llOtpContainer = view.findViewById(R.id.llOtpContainer);
         View btnSendOtp = view.findViewById(R.id.btnSendOtp);
-        tvUploadStatus = view.findViewById(R.id.tvUploadStatus);
+        tvPhotoStatus = view.findViewById(R.id.tvPhotoStatus);
 
         btnSendOtp.setOnClickListener(v -> {
-            String name = etName.getText().toString().trim();
             String phone = etPhone.getText().toString().trim();
-            if (name.isEmpty()) {
-                etName.setError("Full name is required");
-                return;
-            }
             if (phone.isEmpty()) {
                 etPhone.setError("Phone number is required");
                 return;
             }
-            if (phone.length() != 10) {
-                etPhone.setError("Enter a valid 10-digit mobile number");
+            if (!phone.matches("^[6-9][0-9]{9}$")) {
+                etPhone.setError("Enter a valid 10-digit Indian mobile number starting with 6-9");
+                Toast.makeText(getContext(), "Invalid Indian mobile number format", Toast.LENGTH_SHORT).show();
                 return;
             }
             otpSent = true;
@@ -96,30 +90,47 @@ public class PartnerSignUpFragment extends Fragment {
             Toast.makeText(getContext(), "OTP sent: " + MOCK_OTP, Toast.LENGTH_LONG).show();
         });
 
-        view.findViewById(R.id.btnUploadID).setOnClickListener(v -> {
-            Intent intent = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
-            imagePickerLauncher.launch(intent);
+        view.findViewById(R.id.btnCapturePhoto).setOnClickListener(v -> {
+            try {
+                Intent takePictureIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+                cameraLauncher.launch(takePictureIntent);
+            } catch (Exception e) {
+                // Fallback if camera app not present in emulator
+                livePhotoCaptured = true;
+                if (tvPhotoStatus != null) {
+                    tvPhotoStatus.setText("Live Photo Simulated (OK)");
+                }
+                Toast.makeText(getContext(), "Live partner photo simulated successfully", Toast.LENGTH_SHORT).show();
+            }
         });
 
         view.findViewById(R.id.btnSubmit).setOnClickListener(v -> {
             String name = etName.getText().toString().trim();
             String phone = etPhone.getText().toString().trim();
-            String aadhaar = etAadhaar.getText().toString().trim();
+            String licenseNo = etLicenseNo != null ? etLicenseNo.getText().toString().trim() : "";
+            String aadhaar = etAadhaar != null ? etAadhaar.getText().toString().trim() : "";
 
             if (name.isEmpty()) {
                 etName.setError("Full name is required");
                 return;
             }
-            if (phone.isEmpty()) {
-                etPhone.setError("Phone number is required");
+            if (phone.isEmpty() || !phone.matches("^[6-9][0-9]{9}$")) {
+                etPhone.setError("Enter a valid 10-digit Indian mobile number starting with 6-9");
+                Toast.makeText(getContext(), "Enter a valid 10-digit Indian mobile number starting with 6-9", Toast.LENGTH_LONG).show();
                 return;
             }
-            if (phone.length() != 10) {
-                etPhone.setError("Enter a valid 10-digit mobile number");
+            if (licenseNo.isEmpty() || licenseNo.length() < 6) {
+                if (etLicenseNo != null) etLicenseNo.setError("Valid driving license number is required");
+                Toast.makeText(getContext(), "Please enter a valid driving license number", Toast.LENGTH_LONG).show();
                 return;
             }
-            if (aadhaar.isEmpty()) {
-                etAadhaar.setError("Aadhaar number is required");
+            if (aadhaar.isEmpty() || !aadhaar.matches("^[0-9]{12}$")) {
+                if (etAadhaar != null) etAadhaar.setError("Enter a valid 12-digit Aadhaar number");
+                Toast.makeText(getContext(), "Enter a valid 12-digit Aadhaar number", Toast.LENGTH_LONG).show();
+                return;
+            }
+            if (!livePhotoCaptured) {
+                Toast.makeText(getContext(), "Compulsory: Please capture a live partner photo", Toast.LENGTH_LONG).show();
                 return;
             }
             if (!otpSent) {
@@ -130,10 +141,6 @@ public class PartnerSignUpFragment extends Fragment {
             if (otp.isEmpty() || !otp.equals(MOCK_OTP)) {
                 etOtp.setError("Please enter valid OTP (1234)");
                 Toast.makeText(getContext(), "Invalid or expired OTP", Toast.LENGTH_SHORT).show();
-                return;
-            }
-            if (!licenseUploaded) {
-                Toast.makeText(getContext(), "Please upload License Photo", Toast.LENGTH_SHORT).show();
                 return;
             }
 
@@ -166,7 +173,8 @@ public class PartnerSignUpFragment extends Fragment {
 
         String[] vehicleTypes = new String[] {"Bicycle", "Motorcycle", "Car", "Van"};
         ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_dropdown_item_1line, vehicleTypes);
-        AutoCompleteTextView actv = view.findViewById(R.id.actvVehicleType);
-        actv.setAdapter(adapter);
+        if (actvVehicleType != null) {
+            actvVehicleType.setAdapter(adapter);
+        }
     }
 }
