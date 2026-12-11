@@ -168,6 +168,10 @@ public class PartnerSignUpFragment extends Fragment {
         view.findViewById(R.id.btnCapturePhoto).setOnClickListener(v -> {
             try {
                 Intent takePictureIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+                // Request front-facing camera for facial selfie capture
+                takePictureIntent.putExtra("android.intent.extras.CAMERA_FACING", 1);
+                takePictureIntent.putExtra("android.intent.extras.LENS_FACING_FRONT", 1);
+                takePictureIntent.putExtra("android.useFrontCamera", true);
                 cameraLauncher.launch(takePictureIntent);
             } catch (Exception e) {
                 livePhotoCaptured = true;
