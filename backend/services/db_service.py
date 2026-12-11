@@ -191,8 +191,15 @@ def init_indexes(db):
             raise ValueError(f"CRITICAL: Existing duplicate tracking tokens found in orders collection: {dup_tokens}. Stopping index creation.")
         orders_col.create_index("tracking_token", unique=True)
 
-        # orders.sender_id + idempotency_key unique (sparse)
-        orders_col.create_index([("sender_id", 1), ("idempotency_key", 1)], unique=True, sparse=True)
+        # orders.sender_id + idempotency_key unique (partial index only when idempotency_key is present and non-null)
+        try:
+            orders_col.create_index(
+                [("sender_id", 1), ("idempotency_key", 1)],
+                unique=True,
+                partialFilterExpression={"idempotency_key": {"$exists": True, "$ne": None}}
+            )
+        except Exception as idx_err:
+            print(f"Note on orders idempotency index: {idx_err}")
 
         # 3. feedbacks.order_id + user_id compound unique
         feedbacks_col = db["feedbacks"]
