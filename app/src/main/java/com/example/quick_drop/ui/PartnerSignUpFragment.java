@@ -71,17 +71,35 @@ public class PartnerSignUpFragment extends Fragment {
         }
 
         if (etRegNumber != null) {
+            InputFilter vehicleFilter = (source, start, end, dest, dstart, dend) -> {
+                String original = dest.toString();
+                String replacement = source.subSequence(start, end).toString();
+                String tentative = original.substring(0, dstart) + replacement + original.substring(dend);
+                tentative = tentative.toUpperCase();
+
+                if (tentative.length() > 10) return "";
+
+                for (int i = 0; i < tentative.length(); i++) {
+                    char c = tentative.charAt(i);
+                    if (i == 0 || i == 1) {
+                        if (!Character.isLetter(c)) return "";
+                    } else if (i == 2 || i == 3) {
+                        if (!Character.isDigit(c)) return "";
+                    } else if (i <= 6) {
+                        if (!Character.isLetterOrDigit(c)) return "";
+                    } else {
+                        if (!Character.isDigit(c)) return "";
+                    }
+                }
+                return null;
+            };
+            etRegNumber.setFilters(new InputFilter[]{new InputFilter.AllCaps(), new InputFilter.LengthFilter(10), vehicleFilter});
             etRegNumber.addTextChangedListener(new android.text.TextWatcher() {
                 @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
                 @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
                 @Override public void afterTextChanged(android.text.Editable s) {
-                    String text = s.toString();
-                    String upper = text.toUpperCase();
-                    if (!text.equals(upper)) {
-                        etRegNumber.setText(upper);
-                        etRegNumber.setSelection(upper.length());
-                    }
-                    if (!upper.matches("^[A-Z]{0,2}[0-9]{0,2}[A-Z]{0,3}[0-9]{0,4}$") && !upper.isEmpty()) {
+                    String upper = s.toString().toUpperCase();
+                    if (!upper.matches("^[A-Z]{2}[0-9]{2}[A-Z]{1,3}[0-9]{4}$") && !upper.isEmpty()) {
                         etRegNumber.setError("Format e.g. MH01AB1234");
                     } else {
                         etRegNumber.setError(null);
@@ -91,17 +109,33 @@ public class PartnerSignUpFragment extends Fragment {
         }
 
         if (etLicenseNo != null) {
+            InputFilter licenseFilter = (source, start, end, dest, dstart, dend) -> {
+                String original = dest.toString();
+                String replacement = source.subSequence(start, end).toString();
+                String tentative = original.substring(0, dstart) + replacement + original.substring(dend);
+                tentative = tentative.toUpperCase();
+
+                if (tentative.length() > 15) return "";
+
+                for (int i = 0; i < tentative.length(); i++) {
+                    char c = tentative.charAt(i);
+                    if (i == 0 || i == 1) {
+                        if (!Character.isLetter(c)) return "";
+                    } else if (i == 2 || i == 3) {
+                        if (!Character.isDigit(c)) return "";
+                    } else {
+                        if (!Character.isLetterOrDigit(c)) return "";
+                    }
+                }
+                return null;
+            };
+            etLicenseNo.setFilters(new InputFilter[]{new InputFilter.AllCaps(), new InputFilter.LengthFilter(15), licenseFilter});
             etLicenseNo.addTextChangedListener(new android.text.TextWatcher() {
                 @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
                 @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
                 @Override public void afterTextChanged(android.text.Editable s) {
-                    String text = s.toString();
-                    String upper = text.toUpperCase();
-                    if (!text.equals(upper)) {
-                        etLicenseNo.setText(upper);
-                        etLicenseNo.setSelection(upper.length());
-                    }
-                    if (!upper.matches("^[A-Z]{0,2}[0-9]{0,2}[0-9A-Z]{0,11}$") && !upper.isEmpty()) {
+                    String upper = s.toString().toUpperCase();
+                    if (!upper.matches("^[A-Z]{2}[0-9]{2}[0-9A-Z]{4}[0-9]{7}$") && !upper.isEmpty()) {
                         etLicenseNo.setError("Format e.g. MH1220110012345");
                     } else {
                         etLicenseNo.setError(null);
