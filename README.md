@@ -1,34 +1,12 @@
 # QuickDrop
 
-QuickDrop has an Android client, a Flask API (`backend/app.py`), MongoDB Atlas
-storage, and a Cloudflare Worker edge gateway. Payments and refunds are
-simulated; no real money is collected or returned.
+QuickDrop is a local delivery platform featuring an Android client (Sender & Partner), a Flask API backend (`backend/app.py`), MongoDB Atlas storage, and direct HTTPS production communication. Payments and refunds are simulated; no real money is collected or returned.
 
 ## Architecture
 
-`Android client / browser -> Cloudflare Worker -> Flask (Gunicorn) -> MongoDB Atlas`
+`Android client -> Flask on Render (https://quickdrop-3id3.onrender.com) -> MongoDB Atlas`
 
-The Worker in `worker.js` proxies every method, path, query string, body, and
-authorization header to Flask. Flask remains the authority for the complete API:
-registration/login, bcrypt password verification, JWTs, CORS, rate limits,
-delivery lifecycle, MongoDB indexes, and the existing `tracking.html` page.
-
-The root-level HTML files are verification artifacts; this repository has no
-Flask `templates/` or `static/` directory. Flask's existing static configuration
-continues to serve its existing files from the application host.
-
-## Why Flask is not bundled into the Worker
-
-Cloudflare Python Workers can run Flask via WSGI, but this application cannot be
-ported unchanged: `bcrypt` is a native extension and PyMongo requires MongoDB
-wire-protocol TCP/TLS support. Cloudflare's supported MongoDB-on-Workers path is
-the JavaScript MongoDB driver (optionally in a Durable Object), not PyMongo.
-Replacing those components would change authentication and every database call.
-The proxy is therefore the smallest production-safe Cloudflare deployment.
-
-Do not add a `pyproject.toml` for this deployment: Python Worker dependencies
-are declared there, but the deployed Worker is intentionally JavaScript. The
-existing Python dependencies remain in `requirements.txt` for the Flask host.
+Flask remains the authority for the complete API: registration/login, bcrypt password verification, JWTs, CORS, rate limits, delivery lifecycle, MongoDB indexes, and the existing tracking pages.
 
 ## Local Flask setup
 
@@ -56,53 +34,15 @@ For production, run the Flask service with:
 gunicorn backend.app:app
 ```
 
-Use an HTTPS hostname for that service. Atlas must permit the Flask host's
-outbound network address; the Worker configuration never requires the MongoDB
-URI.
+## Android Backend Configuration
 
-## Cloudflare Worker deployment
-
-Install the Worker CLI dependency, authenticate, then configure the Flask origin
-as a Worker secret (it is kept secret so the deployment configuration does not
-publish internal infrastructure details):
-
-```powershell
-npm install
-npx wrangler login
-npx wrangler secret put BACKEND_ORIGIN
-# paste: https://your-flask-service.example.com
-npx wrangler deploy
-```
-
-For local Worker development, copy `.dev.vars.example` to `.dev.vars`, set the
-same HTTPS origin, then run:
-
-```powershell
-npm run dev:worker
-```
-
-Wrangler may load a root `.env` during local development. It is ignored and is
-not uploaded by `wrangler deploy`, but do not put `MONGO_URI` in Cloudflare
-Worker secrets or run untrusted Worker code in a checkout containing that file.
-
-`wrangler.jsonc` is a Worker configuration, not a Pages/static-site
-configuration. It provides the required `main` entry point, so Wrangler no
-longer searches for a static-assets directory.
+The Android client connects directly to the verified production backend URL:
+- **Production URL:** `https://quickdrop-3id3.onrender.com`
+- Configured in [`ApiClient.java`](file:///C:/Users/ItsBo/AndroidStudioProjects/Quick_Drop/app/src/main/java/com/example/quick_drop/utils/ApiClient.java).
 
 ## Troubleshooting
 
-- **"Could not detect a directory containing static files"**: the project was
-  being deployed as a static Pages project or without a Worker entry point. Run
-  `npx wrangler deploy` from this repository with `wrangler.jsonc` present.
-- **Worker returns 503**: set `BACKEND_ORIGIN` with `wrangler secret put` and
-  ensure it is an absolute `https://` URL.
-- **502/525 from Worker**: the Flask origin is unreachable or its TLS setup is
-  invalid. Check the Flask host independently at `/health`.
-- **MongoDB failure**: verify the Atlas URI and network access from the Flask
-  host, not from Cloudflare Workers.
-- **Attempting a Python Worker port**: do not deploy the current requirements
-  through Pyodide. A full rewrite to a JavaScript MongoDB adapter and a
-  Workers-compatible password implementation would require an explicit,
-  separately tested migration.
+- **HTTP 503 / DuplicateKeyError on startup**: MongoDB index creation failed due to conflicting unique index specifications. The backend automatically handles and drops obsolete conflicting indexes on startup (`partialFilterExpression` with `$type`).
+- **HTTP 401 Unauthorized**: The authentication token in `UserSession` has expired or is invalid. Log in again via the mobile app.
 
-See [SECURITY.md](SECURITY.md) for the existing security notes.
+See [PROJECT_AI_RULES.md](PROJECT_AI_RULES.md) and [BACKEND_CONFIGURATION.md](BACKEND_CONFIGURATION.md) for detailed AI development rules and backend configuration standards.
