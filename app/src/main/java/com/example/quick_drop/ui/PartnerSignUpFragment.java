@@ -85,8 +85,8 @@ public class PartnerSignUpFragment extends Fragment {
                         if (!Character.isLetter(c)) return "";
                     } else if (i == 2 || i == 3) {
                         if (!Character.isDigit(c)) return "";
-                    } else if (i <= 6) {
-                        if (!Character.isLetterOrDigit(c)) return "";
+                    } else if (i == 4 || i == 5) {
+                        if (!Character.isLetter(c)) return "";
                     } else {
                         if (!Character.isDigit(c)) return "";
                     }
@@ -99,8 +99,8 @@ public class PartnerSignUpFragment extends Fragment {
                 @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
                 @Override public void afterTextChanged(android.text.Editable s) {
                     String upper = s.toString().toUpperCase();
-                    if (!upper.matches("^[A-Z]{2}[0-9]{2}[A-Z]{1,3}[0-9]{4}$") && !upper.isEmpty()) {
-                        etRegNumber.setError("Format e.g. MH01AB1234");
+                    if (!upper.matches("^[A-Z]{2}[0-9]{2}[A-Z]{2}[0-9]{4}$") && !upper.isEmpty()) {
+                        etRegNumber.setError("Format: LLNNLLNNNN (e.g. MH01AB1234)");
                     } else {
                         etRegNumber.setError(null);
                     }
@@ -196,8 +196,8 @@ public class PartnerSignUpFragment extends Fragment {
                 Toast.makeText(getContext(), "Enter a valid 10-digit Indian mobile number starting with 6-9", Toast.LENGTH_LONG).show();
                 return;
             }
-            if (regNumber.isEmpty() || !regNumber.matches("^[A-Z]{2}[0-9]{2}[A-Z]{1,3}[0-9]{4}$")) {
-                if (etRegNumber != null) etRegNumber.setError("Valid vehicle reg required (e.g. MH01AB1234)");
+            if (regNumber.isEmpty() || !regNumber.matches("^[A-Z]{2}[0-9]{2}[A-Z]{2}[0-9]{4}$")) {
+                if (etRegNumber != null) etRegNumber.setError("Format: LLNNLLNNNN (e.g. MH01AB1234)");
                 Toast.makeText(getContext(), "Please enter a valid Vehicle Registration Number (e.g. MH01AB1234)", Toast.LENGTH_LONG).show();
                 return;
             }
