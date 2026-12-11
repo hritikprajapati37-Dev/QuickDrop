@@ -60,6 +60,7 @@ public class PartnerSignUpFragment extends Fragment {
 
         EditText etName = view.findViewById(R.id.etFullName);
         EditText etPhone = view.findViewById(R.id.etPhone);
+        EditText etRegNumber = view.findViewById(R.id.etRegNumber);
         EditText etLicenseNo = view.findViewById(R.id.etLicenseNo);
         EditText etAadhaar = view.findViewById(R.id.etAadhaar);
         EditText etOtp = view.findViewById(R.id.etOtp);
@@ -95,7 +96,6 @@ public class PartnerSignUpFragment extends Fragment {
                 Intent takePictureIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
                 cameraLauncher.launch(takePictureIntent);
             } catch (Exception e) {
-                // Fallback if camera app not present in emulator
                 livePhotoCaptured = true;
                 if (tvPhotoStatus != null) {
                     tvPhotoStatus.setText("Live Photo Simulated (OK)");
@@ -107,7 +107,8 @@ public class PartnerSignUpFragment extends Fragment {
         view.findViewById(R.id.btnSubmit).setOnClickListener(v -> {
             String name = etName.getText().toString().trim();
             String phone = etPhone.getText().toString().trim();
-            String licenseNo = etLicenseNo != null ? etLicenseNo.getText().toString().trim() : "";
+            String regNumber = etRegNumber != null ? etRegNumber.getText().toString().trim().toUpperCase() : "";
+            String licenseNo = etLicenseNo != null ? etLicenseNo.getText().toString().trim().toUpperCase() : "";
             String aadhaar = etAadhaar != null ? etAadhaar.getText().toString().trim() : "";
             String vehicleType = actvVehicleType != null ? actvVehicleType.getText().toString().trim() : "Motorcycle";
             if (vehicleType.isEmpty()) vehicleType = "Motorcycle";
@@ -121,9 +122,14 @@ public class PartnerSignUpFragment extends Fragment {
                 Toast.makeText(getContext(), "Enter a valid 10-digit Indian mobile number starting with 6-9", Toast.LENGTH_LONG).show();
                 return;
             }
-            if (licenseNo.isEmpty() || licenseNo.length() < 6) {
-                if (etLicenseNo != null) etLicenseNo.setError("Valid driving license number is required");
-                Toast.makeText(getContext(), "Please enter a valid driving license number", Toast.LENGTH_LONG).show();
+            if (regNumber.isEmpty() || !regNumber.matches("^[A-Z]{2}[0-9]{2}[A-Z]{1,3}[0-9]{4}$")) {
+                if (etRegNumber != null) etRegNumber.setError("Valid vehicle reg format required (e.g. MH01AB1234)");
+                Toast.makeText(getContext(), "Please enter a valid Vehicle Registration Number (e.g. MH01AB1234)", Toast.LENGTH_LONG).show();
+                return;
+            }
+            if (licenseNo.isEmpty() || !licenseNo.matches("^[A-Z]{2}[0-9]{2}[0-9A-Z]{4}[0-9]{7}$")) {
+                if (etLicenseNo != null) etLicenseNo.setError("Valid driving license format required (e.g. MH1220110012345)");
+                Toast.makeText(getContext(), "Please enter a valid Driving License Number (e.g. MH1220110012345)", Toast.LENGTH_LONG).show();
                 return;
             }
             if (aadhaar.isEmpty() || !aadhaar.matches("^[0-9]{12}$")) {
@@ -149,7 +155,8 @@ public class PartnerSignUpFragment extends Fragment {
             JSONObject extraData = new JSONObject();
             try {
                 extraData.put("vehicle_type", vehicleType);
-                extraData.put("vehicle_number", licenseNo);
+                extraData.put("vehicle_number", regNumber);
+                extraData.put("license_number", licenseNo);
                 extraData.put("aadhaar", aadhaar);
             } catch (Exception ignored) {}
 
