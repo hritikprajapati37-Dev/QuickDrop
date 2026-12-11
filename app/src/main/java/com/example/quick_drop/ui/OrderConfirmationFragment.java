@@ -41,6 +41,16 @@ public class OrderConfirmationFragment extends Fragment {
         view.findViewById(R.id.btnBack).setOnClickListener(v -> 
             Navigation.findNavController(v).navigateUp());
 
+        View btnEditLocations = view.findViewById(R.id.btnEditLocations);
+        if (btnEditLocations != null) {
+            btnEditLocations.setOnClickListener(v -> Navigation.findNavController(v).navigateUp());
+        }
+
+        View btnEditPackage = view.findViewById(R.id.btnEditPackage);
+        if (btnEditPackage != null) {
+            btnEditPackage.setOnClickListener(v -> Navigation.findNavController(v).navigateUp());
+        }
+
         tvPickupAddress = view.findViewById(R.id.tvPickupAddress);
         tvReceiverName = view.findViewById(R.id.tvReceiverName);
         tvDeliveryAddress = view.findViewById(R.id.tvDeliveryAddress);

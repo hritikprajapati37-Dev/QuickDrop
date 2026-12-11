@@ -323,7 +323,7 @@
                             android:id="@+id/etItemWeight"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:inputType="text"
+                            android:inputType="numberDecimal"
                             android:paddingTop="24dp"
                             android:paddingBottom="12dp" />
                     </com.google.android.material.textfield.TextInputLayout>

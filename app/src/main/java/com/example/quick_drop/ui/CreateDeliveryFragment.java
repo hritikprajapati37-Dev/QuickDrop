@@ -426,6 +426,27 @@ public class CreateDeliveryFragment extends Fragment {
             return;
         }
 
+        double weightVal = 1.0;
+        try {
+            String cleanWeight = itemWeight.replaceAll("[^0-9.]", "");
+            if (cleanWeight.isEmpty()) throw new NumberFormatException();
+            weightVal = Double.parseDouble(cleanWeight);
+        } catch (NumberFormatException e) {
+            if (etItemWeight != null) etItemWeight.setError("Enter a valid weight in numbers (max 15 kg)");
+            Toast.makeText(getContext(), "Weight must be a valid number (max 15 kg)", Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        if (weightVal <= 0.0 || weightVal > 15.0) {
+            if (etItemWeight != null) etItemWeight.setError("Maximum allowed weight is 15 kg");
+            Toast.makeText(getContext(), "Maximum allowed package weight is 15 kg", Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        if (!itemWeight.toLowerCase().contains("kg")) {
+            itemWeight = weightVal + " kg";
+        }
+
         // Save last used pickup address
         UserSession.setLastPickupAddress(requireContext(), pickupAddressStr);
 
