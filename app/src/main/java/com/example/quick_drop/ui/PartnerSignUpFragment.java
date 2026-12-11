@@ -70,6 +70,46 @@ public class PartnerSignUpFragment extends Fragment {
             etPhone.setFilters(new InputFilter[]{ new InputFilter.LengthFilter(10) });
         }
 
+        if (etRegNumber != null) {
+            etRegNumber.addTextChangedListener(new android.text.TextWatcher() {
+                @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+                @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+                @Override public void afterTextChanged(android.text.Editable s) {
+                    String text = s.toString();
+                    String upper = text.toUpperCase();
+                    if (!text.equals(upper)) {
+                        etRegNumber.setText(upper);
+                        etRegNumber.setSelection(upper.length());
+                    }
+                    if (!upper.matches("^[A-Z]{0,2}[0-9]{0,2}[A-Z]{0,3}[0-9]{0,4}$") && !upper.isEmpty()) {
+                        etRegNumber.setError("Format e.g. MH01AB1234");
+                    } else {
+                        etRegNumber.setError(null);
+                    }
+                }
+            });
+        }
+
+        if (etLicenseNo != null) {
+            etLicenseNo.addTextChangedListener(new android.text.TextWatcher() {
+                @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+                @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+                @Override public void afterTextChanged(android.text.Editable s) {
+                    String text = s.toString();
+                    String upper = text.toUpperCase();
+                    if (!text.equals(upper)) {
+                        etLicenseNo.setText(upper);
+                        etLicenseNo.setSelection(upper.length());
+                    }
+                    if (!upper.matches("^[A-Z]{0,2}[0-9]{0,2}[0-9A-Z]{0,11}$") && !upper.isEmpty()) {
+                        etLicenseNo.setError("Format e.g. MH1220110012345");
+                    } else {
+                        etLicenseNo.setError(null);
+                    }
+                }
+            });
+        }
+
         LinearLayout llOtpContainer = view.findViewById(R.id.llOtpContainer);
         View btnSendOtp = view.findViewById(R.id.btnSendOtp);
         tvPhotoStatus = view.findViewById(R.id.tvPhotoStatus);
@@ -123,12 +163,12 @@ public class PartnerSignUpFragment extends Fragment {
                 return;
             }
             if (regNumber.isEmpty() || !regNumber.matches("^[A-Z]{2}[0-9]{2}[A-Z]{1,3}[0-9]{4}$")) {
-                if (etRegNumber != null) etRegNumber.setError("Valid vehicle reg format required (e.g. MH01AB1234)");
+                if (etRegNumber != null) etRegNumber.setError("Valid vehicle reg required (e.g. MH01AB1234)");
                 Toast.makeText(getContext(), "Please enter a valid Vehicle Registration Number (e.g. MH01AB1234)", Toast.LENGTH_LONG).show();
                 return;
             }
             if (licenseNo.isEmpty() || !licenseNo.matches("^[A-Z]{2}[0-9]{2}[0-9A-Z]{4}[0-9]{7}$")) {
-                if (etLicenseNo != null) etLicenseNo.setError("Valid driving license format required (e.g. MH1220110012345)");
+                if (etLicenseNo != null) etLicenseNo.setError("Valid driving license required (e.g. MH1220110012345)");
                 Toast.makeText(getContext(), "Please enter a valid Driving License Number (e.g. MH1220110012345)", Toast.LENGTH_LONG).show();
                 return;
             }
