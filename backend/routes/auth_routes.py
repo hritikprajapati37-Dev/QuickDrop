@@ -104,6 +104,7 @@ def signup():
             "email": email,
             "vehicle_type": data.get("vehicle_type", "Motorcycle"),
             "vehicle_number": data.get("vehicle_number", ""),
+            "license_number": data.get("license_number", ""),
             "aadhaar": data.get("aadhaar", ""),
             "is_online": True,
             "created_at": datetime.utcnow()
@@ -224,6 +225,7 @@ def get_user_profile():
     if role == "PARTNER" and profile:
         resp["vehicle_type"] = profile.get("vehicle_type", "Motorcycle")
         resp["vehicle_number"] = profile.get("vehicle_number", "")
+        resp["license_number"] = profile.get("license_number", "")
         resp["aadhaar"] = profile.get("aadhaar", "")
     return jsonify(resp), 200
 
